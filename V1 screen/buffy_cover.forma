@@ -1,0 +1,40 @@
+units("mm")
+
+# ============================================================================
+#  Buffy v2 — slide-on back cover
+#
+#  Slides down into the back of the head from the top. A small lip on its
+#  top edge stops it and hides the slot. A 12 x 6.5 mm opening in the
+#  bottom edge lets the four screen wires out. Everything else is hidden.
+#
+#  Print flat: turn it 90 degrees about X in the slicer so it lies on its
+#  outer face. 1.75 mm thick, no supports needed.
+# ============================================================================
+
+# ---- numbers, kept in step with buffy.forma ----
+_cv_head_h = 34.0
+_cv_head_z0 = 30.0
+_cv_head_back = 13.0
+_cv_rebate_z0 = _cv_head_z0 + 2.0
+
+_cv_w = 30.5
+_cv_t = 1.75
+_cv_z0 = _cv_rebate_z0 + 0.2
+_cv_top = _cv_head_z0 + _cv_head_h
+
+# ============================================================================
+
+cover = box(_cv_w, _cv_t, _cv_top - _cv_z0,
+            at=(0, _cv_head_back - _cv_t / 2, (_cv_z0 + _cv_top) / 2))
+  | bevel(vertical, 0.8, segs=3)
+
+# top lip: it rests on the head and stops the cover
+cover = cover
+  | add(box(_cv_w, 2.6, 1.2, at=(0, _cv_head_back - 1.3, _cv_top + 0.6))
+        | bevel(vertical, 0.8, segs=3))
+
+# wire opening in the bottom edge
+cover = cover | cut(box(12.0, 6.0, 6.5, at=(0, _cv_head_back - 1.0, _cv_z0 + 3.25)))
+
+cover = cover | smooth(35)
+  | mat("buffy_green", color=(0.62, 0.82, 0.58), metallic=0.0, roughness=0.45)

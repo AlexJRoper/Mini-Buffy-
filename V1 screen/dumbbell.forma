@@ -1,0 +1,50 @@
+units("mm")
+
+# Buffy's barbell — separate, swappable accessory.
+#
+# MATING SPEC (identical in buffy.forma):
+#   bar axis   X, at y = -19.5, z = 37.0
+#   bar        Ø4.0 mm
+#   hand bore  Ø4.4 mm  -> 0.20 mm radial clearance per side, slip fit
+#   grip       open at the top: the bar drops in, sits in a half-pipe, and
+#              lifts straight out again (no lip: sane for brittle resin).
+#
+# 77 mm long. Print it flat on its side or stand it on one cap; either way the
+# Ø4 bar wants a couple of supports at mid-span.
+
+bar_y = -19.5
+bar_z = 37.0
+bar_r = 2.0
+
+bar = cyl(bar_r, 76, segs=64, axis=x) | move(0, bar_y, bar_z)
+  | smooth(angle=35)
+  | mat("bar_steel", color=(0.17, 0.17, 0.18), metallic=0.45, roughness=0.42)
+
+hub_l = cyl(4.5, 4.5, segs=72, axis=x) | move(-29.75, bar_y, bar_z)
+  | smooth(angle=35)
+  | mat("bar_steel", color=(0.17, 0.17, 0.18), metallic=0.45, roughness=0.42)
+hub_r = cyl(4.5, 4.5, segs=72, axis=x) | move(29.75, bar_y, bar_z)
+  | smooth(angle=35)
+  | mat("bar_steel", color=(0.17, 0.17, 0.18), metallic=0.45, roughness=0.42)
+
+plate_l = cyl(8, 5, segs=96, axis=x) | move(-33.5, bar_y, bar_z) | bevel(all, 0.6)
+  | smooth(angle=35)
+  | mat("bar_steel", color=(0.17, 0.17, 0.18), metallic=0.45, roughness=0.42)
+plate_r = cyl(8, 5, segs=96, axis=x) | move(33.5, bar_y, bar_z) | bevel(all, 0.6)
+  | smooth(angle=35)
+  | mat("bar_steel", color=(0.17, 0.17, 0.18), metallic=0.45, roughness=0.42)
+
+cap_l = cyl(5, 2.5, segs=72, axis=x) | move(-37.25, bar_y, bar_z) | bevel(all, 0.5)
+  | smooth(angle=35)
+  | mat("bar_steel", color=(0.17, 0.17, 0.18), metallic=0.45, roughness=0.42)
+cap_r = cyl(5, 2.5, segs=72, axis=x) | move(37.25, bar_y, bar_z) | bevel(all, 0.5)
+  | smooth(angle=35)
+  | mat("bar_steel", color=(0.17, 0.17, 0.18), metallic=0.45, roughness=0.42)
+
+dumbbell = bar
+  | add(hub_l)
+  | add(hub_r)
+  | add(plate_l)
+  | add(plate_r)
+  | add(cap_l)
+  | add(cap_r)

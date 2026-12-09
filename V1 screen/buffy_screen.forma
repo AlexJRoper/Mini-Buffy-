@@ -1,0 +1,180 @@
+units("mm")
+
+# ============================================================================
+#  Buffy with the 0.96" OLED — made from the original buffyOriginal.forma
+#
+#  Same pose, same arms, hands, feet, mouth and band. Even scale down so the
+#  head is 87.0 mm high: overall 49.44 wide x 38.77 deep x 87.00 tall.
+#  The two eyes are gone: the screen sits in the face instead.
+#  The back of the head is open, and a cover presses into it.
+#
+#  Z-up, millimetres. 87 mm tall, feet flat on z=0.
+#  Screen module: 27.5 x 28.0 x 2.1 PCB + 1.8 glass + 12 mm pins (from Screen.stl)
+# ============================================================================
+
+# ---- scale ----
+k = 87.0 / 95.0
+
+# ---- screen numbers (not scaled: the screen is the same size) ----
+_scr_w = 27.5
+_scr_h = 28.0
+_cav_w = 28.2
+_cav_h = 29.0
+_front_wall = 4.2
+_glass_t = 1.8
+_recess_w = 26.9
+_recess_h = 23.6
+_win_w = 24.0
+_win_h = 13.5
+_rebate_w = 30.9
+
+# ---- head / face positions after scaling ----
+_face_y = -17.98 * k          # front of the face at the screen
+_head_back = 18.0 * k
+_head_top = 95.0 * k
+_band_z0 = 84.0 * k           # band (head band ring) starts here
+
+# The pocket must stay under the band, so its top is 0.4 mm below the band.
+_pcb_zc = _band_z0 - 0.4 - _cav_h / 2
+_glass_zc = _pcb_zc + 2.0     # the glass sits 2 mm higher on the PCB
+_cav_z0 = _pcb_zc - _cav_h / 2
+
+# ============================================================================
+#  original parts
+# ============================================================================
+
+head = box(46, 36, 48, z0=47)
+  | bevel(vertical, 10.5, segs=8)
+  | bevel(top_rim, 8, segs=8)
+  | bevel(bottom_rim, 3, segs=8)
+  | subsurf(levels=2, crease=true)
+  | smooth(angle=35)
+  | mat("buffy_green", color=(0.77, 0.87, 0.68), metallic=0.0, roughness=0.6)
+
+band = box(47.6, 37.6, 6.5, z0=84)
+  | bevel(vertical, 11.3, segs=8)
+  | subsurf(levels=2, crease=true)
+  | smooth(angle=35)
+  | mat("buffy_dark", color=(0.19, 0.37, 0.16), metallic=0.0, roughness=0.6)
+
+torso = box(41, 25, 39, z0=11)
+  | bevel(vertical, 8, segs=8)
+  | bevel(top_rim, 2, segs=8)
+  | bevel(bottom_rim, 4, segs=8)
+  | subsurf(levels=2, crease=true)
+  | smooth(angle=35)
+  | mat("buffy_green", color=(0.77, 0.87, 0.68), metallic=0.0, roughness=0.6)
+
+arm_l = cyl(3.6, 7, segs=64, axis=x) | rot(0, 0, 48) | move(-16.25, -11.5, 37.0)
+  | smooth(angle=35)
+  | mat("buffy_green", color=(0.77, 0.87, 0.68), metallic=0.0, roughness=0.6)
+arm_r = cyl(3.6, 7, segs=64, axis=x) | rot(0, 0, -48) | move(16.25, -11.5, 37.0)
+  | smooth(angle=35)
+  | mat("buffy_green", color=(0.77, 0.87, 0.68), metallic=0.0, roughness=0.6)
+
+hand_l = sphere(5.6) | subsurf(levels=1) | move(-21.5, -18.0, 37.0)
+  | smooth(angle=35)
+  | mat("buffy_dark", color=(0.19, 0.37, 0.16), metallic=0.0, roughness=0.6)
+hand_r = sphere(5.6) | subsurf(levels=1) | move(21.5, -18.0, 37.0)
+  | smooth(angle=35)
+  | mat("buffy_dark", color=(0.19, 0.37, 0.16), metallic=0.0, roughness=0.6)
+
+leg_l = cyl(4.2, 9, segs=72, z0=4) | move(-8, 0, 0)
+  | smooth(angle=35)
+  | mat("buffy_green", color=(0.77, 0.87, 0.68), metallic=0.0, roughness=0.6)
+leg_r = cyl(4.2, 9, segs=72, z0=4) | move(8, 0, 0)
+  | smooth(angle=35)
+  | mat("buffy_green", color=(0.77, 0.87, 0.68), metallic=0.0, roughness=0.6)
+
+foot_l = sphere(1) | scale(4.8, 9.4, 4.2) | subsurf(levels=1) | rot(0, 0, -10)
+  | move(-8.4, -0.7, 1.7)
+  | cut(box(60, 60, 10, at=(0, 0, -5)))
+  | smooth(angle=35)
+  | mat("buffy_dark", color=(0.19, 0.37, 0.16), metallic=0.0, roughness=0.6)
+foot_r = sphere(1) | scale(4.8, 9.4, 4.2) | subsurf(levels=1) | rot(0, 0, 10)
+  | move(8.4, -0.7, 1.7)
+  | cut(box(60, 60, 10, at=(0, 0, -5)))
+  | smooth(angle=35)
+  | mat("buffy_dark", color=(0.19, 0.37, 0.16), metallic=0.0, roughness=0.6)
+
+mouth = extrude2d([
+  (-5.00, 54.70), (-4.50, 54.59), (-4.00, 54.32), (-3.50, 53.98), (-3.00, 53.71),
+  (-2.50, 53.60), (-2.00, 53.71), (-1.50, 53.98), (-1.00, 54.32), (-0.50, 54.59),
+  (0.00, 54.70), (0.50, 54.59), (1.00, 54.32), (1.50, 53.98), (2.00, 53.71),
+  (2.50, 53.60), (3.00, 53.71), (3.50, 53.98), (4.00, 54.32), (4.50, 54.59),
+  (5.00, 54.70), (5.30, 54.77), (5.55, 54.96), (5.68, 55.24), (5.68, 55.56),
+  (5.55, 55.84), (5.30, 56.03), (5.00, 56.10), (4.50, 55.99), (4.00, 55.72),
+  (3.50, 55.38), (3.00, 55.11), (2.50, 55.00), (2.00, 55.11), (1.50, 55.38),
+  (1.00, 55.72), (0.50, 55.99), (0.00, 56.10), (-0.50, 55.99), (-1.00, 55.72),
+  (-1.50, 55.38), (-2.00, 55.11), (-2.50, 55.00), (-3.00, 55.11), (-3.50, 55.38),
+  (-4.00, 55.72), (-4.50, 55.99), (-5.00, 56.10), (-5.30, 56.03), (-5.55, 55.84),
+  (-5.68, 55.56), (-5.68, 55.24), (-5.55, 54.96), (-5.30, 54.77)
+], -1.25, 1.25)
+  | rot(90, 0, 0)
+  | move(0, -17.75, 0)
+  | smooth(angle=35)
+  | mat("buffy_dark", color=(0.19, 0.37, 0.16), metallic=0.0, roughness=0.6)
+
+# ---- fuse the original body (no eyes, no pupils) ----
+body = head
+  | add(torso)
+  | add(band)
+  | add(arm_l)
+  | add(arm_r)
+  | add(hand_l)
+  | add(hand_r)
+  | add(leg_l)
+  | add(leg_r)
+  | add(foot_l)
+  | add(foot_r)
+
+# The mouth is sunk 1.0 mm into the face. The face is at y = -18, so the
+# cut starts at -16.5 and ends at -19.0. A groove keeps the squiggle visible
+# when the part is printed in one colour.
+body = body | cut(mouth)
+
+# barbell cradle: Ø4.4 bore plus the open slot over it (scales with him)
+body = body
+  | cut(cyl(2.2, 14, segs=48, axis=x), at=[(-21.5, -19.5, 37.0), (21.5, -19.5, 37.0)])
+  | cut(box(12, 4.6, 9), at=[(-21.5, -19.5, 41.5), (21.5, -19.5, 41.5)])
+
+# ---- make him bigger ----
+body = body | scale(k)
+
+# ============================================================================
+#  screen pocket
+# ============================================================================
+
+# rebate for the back cover (cut first, in solid material)
+# ends 0.08 mm inside the back face so it opens cleanly to the outside
+_reb_d = 3.72
+_reb_y0 = _head_back - _reb_d - 0.08
+buffy = body | cut(box(29.6, _reb_d, 30.0, at=(0, _reb_y0 + _reb_d / 2, _pcb_zc)))
+
+# recess for the glass, right behind the face
+buffy = buffy | cut(box(_recess_w, _glass_t + 0.3, _recess_h,
+                        at=(0, _face_y + _front_wall - _glass_t / 2, _glass_zc)))
+
+# window through the face
+buffy = buffy | cut(box(_win_w, 3.9, _win_h, at=(0, _face_y - 1.5 + 1.95, _glass_zc)))
+
+# big open back for the screen
+buffy = buffy | cut(box(_cav_w, 45.0, _cav_h, at=(0, _face_y + _front_wall + 22.5, _pcb_zc)))
+
+buffy = buffy | smooth(35)
+  | mat("buffy_green", color=(0.77, 0.87, 0.68), metallic=0.0, roughness=0.6)
+
+# ============================================================================
+#  back cover (separate part)
+# ============================================================================
+_cover_w = 29.4
+_cover_t = 3.6
+_cover_y = _head_back - _cover_t - 0.10   # inner face of the cover
+_cover_z0 = _pcb_zc - 14.8
+_cover_z1 = _pcb_zc + 14.8
+
+cover = box(_cover_w, _cover_t, _cover_z1 - _cover_z0, at=(0, _cover_y + _cover_t / 2, (_cover_z0 + _cover_z1) / 2))
+  | cut(box(12.0, 6.0, 8.0, at=(0, _cover_y + _cover_t / 2, _cover_z0 + 4.0)))
+  | cut(cyl(1.5, 8, segs=32, axis=y) | move(0, _cover_y + _cover_t / 2, _cover_z1 - 2.8))
+  | smooth(35)
+  | mat("buffy_green", color=(0.77, 0.87, 0.68), metallic=0.0, roughness=0.6)

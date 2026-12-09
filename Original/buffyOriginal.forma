@@ -1,0 +1,184 @@
+units("mm")
+
+# Buffy — the Freebuff mascot, resin-print build.
+# Z-up, millimetres. 95 mm tall, feet flat on z=0.
+#
+# PRINTING: stand him upright, feet on the bed. The hand cradles open straight
+# up, so nothing has to bridge over the bar seat. The chin overhangs the body
+# by 4 mm, the arm undersides are gently sloped, and each eyeball leaves the
+# cheek at about 30 deg above horizontal underneath - give those light supports
+# if your resin needs them, or tilt him back a few degrees for the eyes alone.
+#
+# STANDS UNAIDED. Each sole is a flat 9.0 x 16.8 mm pad cut at z=0; the two
+# feet together make a 25.8 x 16.8 mm support polygon. The centre of mass is at
+# y = -0.22 (y = -0.81 with the barbell in his hands), so it sits inside that
+# polygon with 7.9 mm to spare at the nearest edge: he needs 8.0 deg of tilt in
+# any direction before he goes over, 8.4 deg with the barbell fitted.
+# He is front-heavy by design (head overhang + arms forward), so the soles are
+# cut flat and the heel is pulled back under the centre of mass rather than
+# tucked under the leg.
+#
+# Fitting the barbell pushes down 19.5 mm in front of the body: rest him on the
+# bench and press the bar into the cradles, don't shove it at arm's length.
+#
+# MATING SPEC (identical in dumbbell.forma):
+#   bar axis   X, at y = -19.5, z = 37.0
+#   bar        Ø4.0 mm
+#   hand bore  Ø4.4 mm  -> 0.20 mm radial clearance per side, slip fit
+#   grip       open at the top: the bar drops in, sits in a half-pipe, and
+#              lifts straight out again (no lip: sane for brittle resin).
+
+bar_y = -19.5
+bar_z = 37.0
+bore_r = 2.2
+hand_r = 5.6
+hand_x = 21.5
+slot_w = 4.6
+
+# Feet: long, flat-soled mitts. ry is what buys the standing stability - the
+# sole is the ellipse left where the ellipsoid meets z=0, so the whole foot is
+# pulled back to put ~half of that ellipse behind the centre of mass.
+foot_rx = 4.8
+foot_ry = 9.4
+foot_rz = 4.2
+foot_x = 8.4
+foot_y = -0.7
+foot_z = 1.7
+
+# --- Head ---------------------------------------------------------------------
+head = box(46, 36, 48, z0=47)
+  | bevel(vertical, 10.5, segs=8)
+  | bevel(top_rim, 8, segs=8)
+  | bevel(bottom_rim, 3, segs=8)
+  | subsurf(levels=2, crease=true)
+  | smooth(angle=35)
+  | mat("buffy_green", color=(0.77, 0.87, 0.68), metallic=0.0, roughness=0.6)
+
+# --- Headband: dark stripe riding just proud of the head ----------------------
+band = box(47.6, 37.6, 6.5, z0=84)
+  | bevel(vertical, 11.3, segs=8)
+  | subsurf(levels=2, crease=true)
+  | smooth(angle=35)
+  | mat("buffy_dark", color=(0.19, 0.37, 0.16), metallic=0.0, roughness=0.6)
+
+# --- Torso --------------------------------------------------------------------
+torso = box(41, 25, 39, z0=11)
+  | bevel(vertical, 8, segs=8)
+  | bevel(top_rim, 2, segs=8)
+  | bevel(bottom_rim, 4, segs=8)
+  | subsurf(levels=2, crease=true)
+  | smooth(angle=35)
+  | mat("buffy_green", color=(0.77, 0.87, 0.68), metallic=0.0, roughness=0.6)
+
+# --- Arms out in front, reaching to the bar -----------------------------------
+# Arm axis runs from inside the torso out and forward to the hand, both at
+# bar_z. It stops short of the grip so the cradle never opens into the arm.
+arm_l = cyl(3.6, 7, segs=64, axis=x) | rot(0, 0, 48) | move(-16.25, -11.5, bar_z)
+  | smooth(angle=35)
+  | mat("buffy_green", color=(0.77, 0.87, 0.68), metallic=0.0, roughness=0.6)
+arm_r = cyl(3.6, 7, segs=64, axis=x) | rot(0, 0, -48) | move(16.25, -11.5, bar_z)
+  | smooth(angle=35)
+  | mat("buffy_green", color=(0.77, 0.87, 0.68), metallic=0.0, roughness=0.6)
+
+# --- Hands: dark mitts at the arm ends, holding the bar in front --------------
+hand_l = sphere(hand_r) | subsurf(levels=1) | move(-hand_x, bar_y + 1.5, bar_z)
+  | smooth(angle=35)
+  | mat("buffy_dark", color=(0.19, 0.37, 0.16), metallic=0.0, roughness=0.6)
+hand_r = sphere(hand_r) | subsurf(levels=1) | move(hand_x, bar_y + 1.5, bar_z)
+  | smooth(angle=35)
+  | mat("buffy_dark", color=(0.19, 0.37, 0.16), metallic=0.0, roughness=0.6)
+
+# --- Legs and feet ------------------------------------------------------------
+leg_l = cyl(4.2, 9, segs=72, z0=4) | move(-8, 0, 0)
+  | smooth(angle=35)
+  | mat("buffy_green", color=(0.77, 0.87, 0.68), metallic=0.0, roughness=0.6)
+leg_r = cyl(4.2, 9, segs=72, z0=4) | move(8, 0, 0)
+  | smooth(angle=35)
+  | mat("buffy_green", color=(0.77, 0.87, 0.68), metallic=0.0, roughness=0.6)
+
+foot_l = sphere(1) | scale(foot_rx, foot_ry, foot_rz) | subsurf(levels=1) | rot(0, 0, -10)
+  | move(-foot_x, foot_y, foot_z)
+  | cut(box(60, 60, 10, at=(0, 0, -5)))
+  | smooth(angle=35)
+  | mat("buffy_dark", color=(0.19, 0.37, 0.16), metallic=0.0, roughness=0.6)
+foot_r = sphere(1) | scale(foot_rx, foot_ry, foot_rz) | subsurf(levels=1) | rot(0, 0, 10)
+  | move(foot_x, foot_y, foot_z)
+  | cut(box(60, 60, 10, at=(0, 0, -5)))
+  | smooth(angle=35)
+  | mat("buffy_dark", color=(0.19, 0.37, 0.16), metallic=0.0, roughness=0.6)
+
+# --- Eyes ---------------------------------------------------------------------
+# Rounded in 3D, not a flat disc: each eye is a white ball set into the face, so
+# it is round from every angle and bulges outward like the sheet's eyes do. The
+# ball's centre sits 2.8 mm behind the cheek: the visible cap is a 9.7 mm circle
+# standing 2.8 mm proud, and the ball meets the face at 60 deg - well clear of
+# the tangent a shallower set would leave (that one will not weld).
+# eye_x puts the cap's outer edge at |x| = 12.45, just inside the 12.5 where the
+# head's 10.5 mm corner starts to curve, so both eyes sit on flat face and read
+# the same in three-quarter views.
+eye_x = 7.6
+eye_z = 74.6
+eye_rad = 5.6
+eye_y = -15.18
+
+# The pupil is a smaller ball riding on the eyeball: its cap stands 0.8 mm
+# proud of the white and reads as a 4.1 mm round dot, gaze straight ahead.
+pupil_rad = 2.35
+pupil_y = -19.23
+
+eye_l = sphere(eye_rad) | subsurf(levels=1) | move(-eye_x, eye_y, eye_z)
+  | smooth(angle=35)
+  | mat("eye_white", color=(1.0, 1.0, 0.99), metallic=0.0, roughness=0.4)
+eye_r = sphere(eye_rad) | subsurf(levels=1) | move(eye_x, eye_y, eye_z)
+  | smooth(angle=35)
+  | mat("eye_white", color=(1.0, 1.0, 0.99), metallic=0.0, roughness=0.4)
+
+pupil_l = sphere(pupil_rad) | subsurf(levels=1) | move(-eye_x, pupil_y, eye_z)
+  | smooth(angle=35)
+  | mat("pupil", color=(0.08, 0.08, 0.08), metallic=0.0, roughness=0.25)
+pupil_r = sphere(pupil_rad) | subsurf(levels=1) | move(eye_x, pupil_y, eye_z)
+  | smooth(angle=35)
+  | mat("pupil", color=(0.08, 0.08, 0.08), metallic=0.0, roughness=0.25)
+
+# --- Mouth: the little omega / "w" smile --------------------------------------
+mouth = extrude2d([
+  (-5.00, 54.70), (-4.50, 54.59), (-4.00, 54.32), (-3.50, 53.98), (-3.00, 53.71),
+  (-2.50, 53.60), (-2.00, 53.71), (-1.50, 53.98), (-1.00, 54.32), (-0.50, 54.59),
+  (0.00, 54.70), (0.50, 54.59), (1.00, 54.32), (1.50, 53.98), (2.00, 53.71),
+  (2.50, 53.60), (3.00, 53.71), (3.50, 53.98), (4.00, 54.32), (4.50, 54.59),
+  (5.00, 54.70), (5.30, 54.77), (5.55, 54.96), (5.68, 55.24), (5.68, 55.56),
+  (5.55, 55.84), (5.30, 56.03), (5.00, 56.10), (4.50, 55.99), (4.00, 55.72),
+  (3.50, 55.38), (3.00, 55.11), (2.50, 55.00), (2.00, 55.11), (1.50, 55.38),
+  (1.00, 55.72), (0.50, 55.99), (0.00, 56.10), (-0.50, 55.99), (-1.00, 55.72),
+  (-1.50, 55.38), (-2.00, 55.11), (-2.50, 55.00), (-3.00, 55.11), (-3.50, 55.38),
+  (-4.00, 55.72), (-4.50, 55.99), (-5.00, 56.10), (-5.30, 56.03), (-5.55, 55.84),
+  (-5.68, 55.56), (-5.68, 55.24), (-5.55, 54.96), (-5.30, 54.77)
+], -1, 1)
+  | rot(90, 0, 0)
+  | move(0, -18.6, 0)
+  | smooth(angle=35)
+  | mat("buffy_dark", color=(0.19, 0.37, 0.16), metallic=0.0, roughness=0.6)
+
+# --- Fuse: one watertight solid ------------------------------------------------
+body = head
+  | add(torso)
+  | add(band)
+  | add(arm_l)
+  | add(arm_r)
+  | add(hand_l)
+  | add(hand_r)
+  | add(leg_l)
+  | add(leg_r)
+  | add(foot_l)
+  | add(foot_r)
+
+# Groove: a full-width slot cut straight down from above (no roof anywhere over
+# the seat), plus the Ø4.4 bore that carries the bar.
+buffy = body
+  | add(eye_l)
+  | add(eye_r)
+  | add(pupil_l)
+  | add(pupil_r)
+  | add(mouth)
+  | cut(cyl(bore_r, 14, segs=48, axis=x), at=[(-hand_x, bar_y, bar_z), (hand_x, bar_y, bar_z)])
+  | cut(box(12, slot_w, 9), at=[(-hand_x, bar_y, bar_z + 4.5), (hand_x, bar_y, bar_z + 4.5)])
