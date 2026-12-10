@@ -1,0 +1,132 @@
+units("mm")
+
+# ============================================================================
+#  Mini Buffy — 3D model from the user's 3D render, with a 0.96" OLED screen.
+#
+#  Proportions measured from the render (864 x 1152 px, 1007 px tall):
+#    head width / height        0.655   (660 / 1007)
+#    head height / total        0.50
+#    band: 6 % from the top, 6 % thick, 1 mm proud of the head
+#    eye centre 0.70 of the head height, eyes 0.26 head wide
+#    mouth centre 0.52 of the head height
+#    hands 0.19 head wide, at 0.24 of the total height
+#    feet 0.24 head wide
+#
+#  Z-up, millimetres. 100 mm tall, feet flat on z = 0.
+#  Screen module: PCB 27.5 x 28.0 x 2.1, glass 26.7 x 23.4 x 1.8, 4 pins.
+# ============================================================================
+
+H = 100.0
+hw = 65.5
+hd = 46.0
+hh = 50.0
+hz = 50.0
+hr = 17.0
+
+bw = 67.5
+bd = 48.0
+bz = 94.0
+bh = 6.0
+br = 18.0
+
+tw = 62.0
+td = 44.0
+tz = 12.0
+th = 38.0
+tr = 18.0
+
+# ---- screen numbers (the screen does not scale) ----
+scr_w = 27.5
+scr_h = 28.0
+cav_w = 28.2
+cav_h = 29.0
+front_wall = 4.2
+glass_t = 1.8
+recess_w = 26.9
+recess_h = 23.6
+win_w = 24.0
+win_h = 13.5
+rebate_w = 30.9
+rebate_h = 30.3
+rebate_d = 3.8
+
+face_y = -hd / 2
+head_back = hd / 2
+pcb_zc = bz - 0.4 - cav_h / 2
+cover_zc = pcb_zc - 0.1
+glass_zc = pcb_zc + 2.0
+mouth_zc = hz + 0.52 * hh
+
+# ---- head, body, band ----
+head = box(hw, hd, hh, z0=hz) | bevel(vertical, hr, segs=6) | bevel(top_rim, 9, segs=4) | bevel(bottom_rim, 3, segs=2)
+torso = box(tw, td, th, z0=tz) | bevel(vertical, tr, segs=6) | bevel(top_rim, 4, segs=2) | bevel(bottom_rim, 10, segs=3)
+band = box(bw, bd, bh, z0=bz) | bevel(vertical, br, segs=6) | bevel(top_rim, 1.2, segs=2) | bevel(bottom_rim, 1.2, segs=2)
+
+# ---- arms: short stubs, angled down and out ----
+arm = cyl(5.2, 12.0, segs=32, axis=x) | rot(0, 38, 0)
+armL = arm | move(-(tw / 2 - 1.0), 0, 36.0)
+armR = arm | move(tw / 2 - 1.0, 0, 36.0)
+
+# ---- hands: dark green balls ----
+handL = sphere(6.4, segs=32) | move(-35.0, 0, 24.0)
+handR = sphere(6.4, segs=32) | move(35.0, 0, 24.0)
+
+# ---- feet: dark green balls, flattened on the bottom ----
+foot = sphere(8.0, segs=32) | scale(1.0, 1.25, 0.95)
+footL = foot | move(-11.0, -1.0, 6.0)
+footR = foot | move(11.0, -1.0, 6.0)
+
+body = [head, torso, band, armL, armR, handL, handR, footL, footR]
+body = body | mat("buffy_green", color=(0.60, 0.80, 0.62), roughness=0.45)
+body = body | cut(box(200, 200, 40, at=(0, 0, -20)))
+
+# ---- screen: front cuts (normal +Y, sketch y = -z) ----
+win = {"origin": [0, face_y - 1.5, 0], "x_dir": [1, 0, 0], "y_dir": [0, 0, -1]}
+body = body | cut(box(win_w, 3.9, win_h, at=(0, face_y - 1.5 + 1.95, glass_zc)))
+body = body | cut(box(recess_w, 2.1, recess_h, at=(0, face_y + 2.25, glass_zc)))
+
+# ---- screen: back cuts (normal -Y, sketch y = +z) ----
+body = body | cut(box(cav_w, head_back - (face_y + front_wall), cav_h,
+                      at=(0, (head_back + face_y + front_wall) / 2, pcb_zc)))
+body = body | cut(box(rebate_w, rebate_d, rebate_h,
+                      at=(0, head_back - rebate_d / 2, cover_zc)))
+
+# ---- mouth: the "w" smile, a groove in the face ----
+mouth_pts = [(-5.4, 0.0), (-4.6, 0.55), (-3.8, 1.15), (-3.0, 1.55), (-2.2, 1.7),
+             (-1.4, 1.55), (-0.6, 1.15), (0.0, 0.85), (0.6, 1.15), (1.4, 1.55),
+             (2.2, 1.7), (3.0, 1.55), (3.8, 1.15), (4.6, 0.55), (5.4, 0.0)]
+mouth_path = [(x, face_y - 0.3, mouth_zc + z) for x, z in mouth_pts]
+body = body | cut(tube(mouth_path, r=0.9))
+
+# ---- back cover: presses into the rebate, wire slot at the bottom ----
+cover = box(rebate_w - 0.2, 3.6, rebate_h - 0.2, at=(0, head_back - 3.7 + 1.8, cover_zc))
+cover = cover | bevel(vertical, 1.0, segs=3)
+cover = cover | cut(box(12.0, 6.0, 8.0, at=(0, head_back - 3.7 + 1.8, cover_zc - rebate_h / 2 + 4.0)))
+cover = cover | cut(cyl(1.5, 8.0, segs=24, axis=y, at=(0, head_back - 3.7 - 2.0, cover_zc + rebate_h / 2 - 3.0)))
+cover = cover | mat("buffy_green", color=(0.60, 0.80, 0.62), roughness=0.45)
+
+# ---- barbell grip in each hand ----
+gripL = cyl(2.015, 16.0, segs=32, axis=x, at=(-35.0 - 8.0, 0, 24.0))
+gripR = cyl(2.015, 16.0, segs=32, axis=x, at=(35.0 - 8.0, 0, 24.0))
+body = body | cut(gripL) | cut(gripR)
+body = body | cut(box(13.5, 5.0, 10.0, at=(-35.0, 0, 28.5)))
+body = body | cut(box(13.5, 5.0, 10.0, at=(35.0, 0, 28.5)))
+
+# ---- dumbbell ----
+bar = cyl(2.0, 93.0, segs=32, axis=x, at=(-46.5, 0, 24.0))
+dumbbell = bar
+for x in (-38.0, 38.0):
+    dumbbell = dumbbell | cyl(4.5, 4.5, segs=32, axis=x, at=(x - 2.25, 0, 24.0))
+for x in (-42.5, 42.5):
+    dumbbell = dumbbell | cyl(8.0, 5.0, segs=32, axis=x, at=(x - 2.5, 0, 24.0))
+for x in (-46.5, 46.5):
+    dumbbell = dumbbell | cyl(5.0, 2.5, segs=32, axis=x, at=(x - 1.25, 0, 24.0))
+dumbbell = dumbbell | mat("buffy_green", color=(0.60, 0.80, 0.62), roughness=0.45)
+
+# ---- eyes: white balls with dark pupils, for the version without a screen ----
+eyeL = sphere(8.6, segs=32) | scale(1.0, 0.55, 1.12) | move(-13.5, face_y + 2.0, hz + 0.70 * hh)
+eyeR = sphere(8.6, segs=32) | scale(1.0, 0.55, 1.12) | move(13.5, face_y + 2.0, hz + 0.70 * hh)
+eyes = [eyeL, eyeR] | mat("eye_white", color=(0.93, 0.94, 0.91), roughness=0.35)
+pupilL = sphere(5.6, segs=32) | scale(1.0, 0.45, 1.15) | move(-13.5, face_y - 0.4, hz + 0.70 * hh + 0.6)
+pupilR = sphere(5.6, segs=32) | scale(1.0, 0.45, 1.15) | move(13.5, face_y - 0.4, hz + 0.70 * hh + 0.6)
+pupils = [pupilL, pupilR] | mat("eye_dark", color=(0.14, 0.16, 0.14), roughness=0.3)

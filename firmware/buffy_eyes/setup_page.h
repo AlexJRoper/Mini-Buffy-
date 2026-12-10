@@ -134,7 +134,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;margin-top:26px;line-
     <ellipse cx="195" cy="128" rx="29" ry="33" fill="#fff"/>
     <g clip-path="url(#eyeR)"><g class="pupil"><ellipse cx="195" cy="130" rx="19" ry="22" fill="#232b26"/><circle cx="188" cy="121" r="7" fill="#fff"/></g></g>
   </g>
-  <path d="M129 186 q10.5 -11 21 0 q10.5 -11 21 0" fill="none" stroke="#204f00" stroke-width="5" stroke-linecap="round"/>
+  <path d="M124 185 q13 12 26 0 q13 12 26 0" fill="none" stroke="#204f00" stroke-width="5" stroke-linecap="round"/>
   <circle cx="8" cy="190" r="30" fill="#204f00"/>
   <circle cx="292" cy="190" r="30" fill="#204f00"/>
 </svg>
@@ -306,11 +306,36 @@ $('wifiForm').addEventListener('submit', () => {
   save.disabled = true;
   save.textContent = 'Saving \u2014 Mini Buffy will restart...';
 });
+function legacyCopy(text) {
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.contentEditable = 'true';
+  area.readOnly = false;
+  area.style.position = 'fixed';
+  area.style.top = '0';
+  area.style.left = '0';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  const range = document.createRange();
+  range.selectNodeContents(area);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  area.setSelectionRange(0, 999999);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+  document.body.removeChild(area);
+  return ok;
+}
 for (const button of document.querySelectorAll('.copy')) {
   button.addEventListener('click', async () => {
     const code = document.getElementById(button.dataset.copy);
     try {
-      await navigator.clipboard.writeText(code.textContent);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(code.textContent);
+      } else if (!legacyCopy(code.textContent)) {
+        throw new Error('copy is not allowed');
+      }
       button.textContent = 'Copied';
     } catch (error) {
       const range = document.createRange();
