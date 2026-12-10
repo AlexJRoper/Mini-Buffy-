@@ -34,6 +34,10 @@ enum Archetype : uint8_t {
   ARCH_SCARED,
   ARCH_BORED,
   ARCH_HYPNO,
+  ARCH_CONFUSED,
+  ARCH_EXCITED,
+  ARCH_PROUD,
+  ARCH_SHY,
   ARCH_COUNT
 };
 
@@ -44,6 +48,17 @@ enum EffectKind : uint8_t {
   EFFECT_FLASH,
   EFFECT_ZOOM,
   EFFECT_COUNT
+};
+
+// The face follows the agent that wears it. These are set by the web
+// dashboard and by the serial console. IDLE runs the normal home/guest show.
+enum AgentState : uint8_t {
+  AGENT_IDLE = 0,   // calm, blinking, looking around the desk
+  AGENT_THINKING,   // focused eyes with falling code behind them
+  AGENT_INPUT,      // skeptical raised brow with a small prompt mark
+  AGENT_ERROR,      // shocked face that flips to a glitch face
+  AGENT_DONE,       // happy face with a check in each pupil
+  AGENT_COUNT
 };
 
 // How the upper lid line is shaped. This is what gives a face its brow
@@ -95,6 +110,12 @@ class Engine {
   void forceNext(uint32_t nowMs);
   void setFrozen(bool frozenNow);
   bool frozen() const { return frozen_; }
+  bool onHome() const { return onHome_; }
+
+  // Switch the face group. IDLE resumes the normal home/guest mix.
+  void setAgentState(AgentState state, uint32_t nowMs);
+  AgentState agentState() const { return agentState_; }
+  bool checkPupils() const { return agentState_ == AGENT_DONE; }
 
   const ExpParams &params() const { return p_; }
   const Settings &settings() const { return s_; }
@@ -109,11 +130,18 @@ class Engine {
   uint32_t shownCount() const { return shown_; }
   float expressionAge() const { return t_; }
 
+#ifndef ARDUINO
+  // Host preview only: show one exact base archetype, with no random extras.
+  void showReference(uint8_t arch, uint32_t nowMs);
+#endif
+
   // Animation state for the renderer.
   float blink() const { return blinkAmt_; }
   float pupilScale() const { return pupilScale_; }
   float bobY() const { return bobY_; }
   float squash() const { return squash_; }
+  float eyeMoveX() const { return eyeMoveX_; }
+  float eyeMoveY() const { return eyeMoveY_; }
   float gazeLX() const { return gazeLX_; }
   float gazeLY() const { return gazeLY_; }
   float gazeRX() const { return gazeRX_; }
@@ -173,10 +201,17 @@ class Engine {
   float bobY_ = 0, bobV_ = 0;
   float squash_ = 0;
 
+  // Slow drift of the whole eye pair across the screen, like the Sphere face.
+  float eyeMoveX_ = 0, eyeMoveY_ = 0;
+  float eyeMoveVX_ = 0, eyeMoveVY_ = 0;
+  float eyeMoveTX_ = 0, eyeMoveTY_ = 0;
+  uint32_t nextEyeMoveMs_ = 0;
+
   bool blinking_ = false;
   uint32_t blinkStart_ = 0;
   uint32_t blinkDur_ = 0;
   uint32_t nextBlink_ = 0;
+  uint8_t blinkChain_ = 0;
   float blinkAmt_ = 0;
 
   float flash_ = 0;
@@ -185,6 +220,12 @@ class Engine {
   int shakeX_ = 0, shakeY_ = 0;
   uint32_t noiseSeed_ = 0;
   bool frozen_ = false;
+  bool frozenPrev_ = false;
+  uint32_t frozenLastMs_ = 0;
+  bool onHome_ = false;
+
+  AgentState agentState_ = AGENT_IDLE;
+  bool errorFlip_ = false;
 
   const Profile &profile() const;
   uint8_t pickArchetype(const Profile &prof);
@@ -195,11 +236,15 @@ class Engine {
   bool isRecent(uint32_t sig) const;
   void remember(uint32_t sig);
   void startExpression(uint32_t nowMs);
+  void startHome(uint32_t nowMs);
+  void startFixedFace(uint8_t arch, uint32_t nowMs, uint32_t holdMs);
+  void beginExpression(uint32_t nowMs, uint32_t holdMs);
   uint32_t nextHoldMs();
   void updateBlink(uint32_t nowMs);
   void updateEffects(float dt);
 };
 
 const char *archetypeName(Archetype arch);
+const char *agentStateName(AgentState state);
 
 }  // namespace buffy

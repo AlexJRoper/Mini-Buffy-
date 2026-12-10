@@ -6,6 +6,12 @@
 namespace buffy {
 namespace {
 
+// The main face stays this long before a short guest expression. Short main
+// holds keep the guests coming, so the face reads as alive, not as a still
+// picture with a rare change.
+constexpr uint32_t HOME_HOLD_MIN_MS = 7000;
+constexpr uint32_t HOME_HOLD_MAX_MS = 15000;
+
 uint8_t clampU8(int v, int lo, int hi) {
   if (v < lo) return (uint8_t)lo;
   if (v > hi) return (uint8_t)hi;
@@ -16,6 +22,12 @@ int8_t clampS8(int v, int lo, int hi) {
   if (v < lo) return (int8_t)lo;
   if (v > hi) return (int8_t)hi;
   return (int8_t)v;
+}
+
+float clampF(float v, float lo, float hi) {
+  if (v < lo) return lo;
+  if (v > hi) return hi;
+  return v;
 }
 
 uint32_t hashParams(const ExpParams &p) {
@@ -64,66 +76,113 @@ struct Base {
 };
 
 const Base kBases[ARCH_COUNT] = {
-    // neutral
-    {2, 2, 0, 0, 0, 1, 1, 1, LID_ARCH, LID_ARCH, 2, 0, 0, 1, 1, 2, 1},
-    // happy: open, lower lids up, soft smile in the eyes
+    // neutral: a calm, centred face
+    {3, 3, 0, 0, 1, 1, 1, 1, LID_ARCH, LID_ARCH, 2, 0, 0, 1, 1, 2, 1},
+    // happy: open top, soft lower-lid smile
     {0, 0, -1, -1, 2, 2, 2, 2, LID_ARCH, LID_ARCH, 3, 0, 0, 2, 2, 3, 2},
-    // skeptical: one eye lower, one lid arched, look to the side
-    {9, 2, 3, 0, 1, 0, 0, 1, LID_FLAT, LID_ARCH, 1, 2, 0, 0, 1, 2, 1},
-    // shocked: wide open, small pupils, lots of white
-    {0, 0, 0, 0, 0, 0, 3, 3, LID_ARCH, LID_ARCH, 1, 0, 0, 3, 2, 4, 0},
-    // furious: heavy kinked lids, wide eyes, small pupils, glare down
-    {10, 10, 5, 5, 2, 2, 0, 0, LID_KINK, LID_KINK, 1, 0, 1, 2, 2, 2, 2},
-    // sad: heavy lids, outside corners down, look down
-    {9, 9, -4, -4, 1, 1, 1, 1, LID_FLAT, LID_FLAT, 2, 0, 1, 0, 0, 3, 0},
-    // sleepy: heavy lids, slow
-    {18, 18, 0, 0, 3, 3, 1, 1, LID_ARCH, LID_ARCH, 1, 0, 1, 0, 0, 1, 1},
-    // love: big soft eyes, big pupils
-    {3, 3, -1, -1, 1, 1, 2, 2, LID_ARCH, LID_ARCH, 4, 0, 0, 2, 2, 4, 0},
-    // mischief: one eye squinted, look to the side
-    {3, 8, 2, 0, 1, 0, 1, 0, LID_ARCH, LID_FLAT, 2, 2, 0, 2, 2, 2, 1},
-    // dramatic: big open eyes, tall, big pupil
-    {1, 1, 0, 0, 0, 0, 3, 3, LID_ARCH, LID_ARCH, 3, 0, 0, 3, 2, 4, 0},
-    // glitch: uneven lids, crossed gaze, small pupil
-    {6, 9, 2, -2, 1, 2, 0, 0, LID_KINK, LID_FLAT, 1, -2, 0, 1, 2, 2, 1},
-    // dazed: uneven lids, loose gaze
-    {6, 4, -2, 2, 1, 1, 0, 1, LID_FLAT, LID_ARCH, 1, 2, 1, 0, 0, 1, 1},
-    // focus: narrow steady eyes, small pupils
-    {6, 6, 1, 1, 1, 1, 0, 0, LID_FLAT, LID_FLAT, 1, 1, 0, 0, 1, 2, 2},
-    // laugh: squeezed from below, bouncy
-    {0, 0, -1, -1, 4, 4, 2, 2, LID_ARCH, LID_ARCH, 3, 0, 0, 4, 3, 3, 2},
-    // smug: one eye half shut, look to the side
-    {8, 2, 3, 0, 1, 0, 0, 1, LID_FLAT, LID_ARCH, 2, 2, 0, 1, 1, 2, 1},
-    // scared: wide eyes, small pupils, tall
-    {0, 0, -2, -2, 0, 0, 3, 3, LID_ARCH, LID_ARCH, 1, 0, 0, 3, 3, 4, 0},
+    // skeptical: one eye half down, one arched, strong side look
+    {12, 2, 5, 0, 1, 0, 0, 3, LID_FLAT, LID_ARCH, 1, 3, 0, 0, 1, 2, 1},
+    // shocked: widest eyes, tiny pupils, straight stare
+    {0, 0, 0, 0, 0, 0, 3, 3, LID_ARCH, LID_ARCH, 0, 0, 0, 3, 2, 4, 0},
+    // furious: very heavy kinked lids, wide eyes, glare down
+    {15, 15, 6, 6, 5, 5, 0, 0, LID_KINK, LID_KINK, 0, 0, 2, 2, 2, 2, 2},
+    // sad: outside corners down, heavy lids, look down
+    {11, 11, -6, -6, 0, 0, 1, 1, LID_FLAT, LID_FLAT, 2, 0, 3, 0, 0, 3, 0},
+    // sleepy: almost shut, look down
+    {22, 22, 0, 0, 4, 4, 1, 1, LID_ARCH, LID_ARCH, 1, 0, 2, 0, 0, 1, 1},
+    // love: big tall eyes, biggest pupils
+    {2, 2, -1, -1, 0, 0, 2, 2, LID_ARCH, LID_ARCH, 4, 0, 0, 2, 2, 4, 0},
+    // mischief: one eye wide, one shut, hard side look
+    {1, 10, 2, -2, 0, 1, 1, 0, LID_ARCH, LID_FLAT, 0, 3, 0, 2, 2, 3, 1},
+    // dramatic: tall stage eyes, medium pupils, look up
+    {0, 0, 1, 1, 0, 0, 3, 3, LID_ARCH, LID_ARCH, 2, 0, 1, 3, 2, 4, 0},
+    // glitch: mismatched lids, crossed gaze
+    {9, 3, -4, 4, 0, 2, 0, 0, LID_KINK, LID_FLAT, 0, -3, 0, 1, 2, 2, 1},
+    // dazed: uneven lids, loose side look
+    {5, 10, -2, 2, 0, 4, 1, 0, LID_FLAT, LID_ARCH, 1, 2, 1, 0, 0, 2, 1},
+    // focus: narrow level eyes, pin pupils, straight stare
+    {10, 10, 0, 0, 4, 4, 0, 0, LID_FLAT, LID_FLAT, 0, 0, 0, 0, 1, 1, 2},
+    // laugh: squeezed from both lids, huge pupils, bouncy
+    {4, 4, -2, -2, 5, 5, 2, 2, LID_ARCH, LID_ARCH, 4, 0, 0, 4, 3, 3, 2},
+    // smug: both eyes half shut and flat, big pupils, side look
+    {8, 8, 4, 4, 1, 1, 0, 0, LID_FLAT, LID_FLAT, 3, 2, 0, 2, 2, 2, 1},
+    // scared: wide but narrowed, medium pupils, worried corners, look up
+    {2, 2, -4, -4, 2, 2, 2, 2, LID_ARCH, LID_ARCH, 2, 0, 2, 3, 3, 3, 0},
     // bored: flat heavy lids, look away
-    {15, 16, 0, 0, 2, 2, 1, 1, LID_FLAT, LID_FLAT, 2, 2, 0, 0, 0, 1, 1},
-    // hypno: soft round eyes, slow float
-    {5, 5, 0, 0, 1, 1, 2, 2, LID_ARCH, LID_ARCH, 2, 0, 0, 1, 1, 3, 0},
+    {19, 19, 0, 0, 3, 3, 0, 0, LID_FLAT, LID_FLAT, 2, 3, 0, 0, 0, 1, 1},
+    // hypno: wide eyes, huge pupils, mild cross-eye
+    {7, 7, 0, 0, 0, 0, 2, 2, LID_ARCH, LID_ARCH, 3, 0, 0, 0, 0, 3, 2},
+    // confused: one lid up, one down, eyes cross and look up
+    {2, 13, 3, -3, 0, 1, 0, 2, LID_ARCH, LID_FLAT, 1, -2, -1, 0, 1, 2, 1},
+    // excited: wide tall eyes, big pupils, bouncy, look up
+    {0, 0, -2, -2, 1, 1, 3, 3, LID_ARCH, LID_ARCH, 4, 0, 1, 3, 3, 4, 0},
+    // proud: calm half lids, big pupils, look up and away
+    {7, 7, -3, -3, 1, 1, 2, 2, LID_ARCH, LID_ARCH, 3, 1, 2, 1, 1, 2, 1},
+    // shy: small eyes, look down and to one side, small pupils
+    {6, 6, -5, -5, 2, 2, 1, 1, LID_ARCH, LID_ARCH, 1, -2, 3, 0, 0, 1, 0},
 };
 
 // Weights, then the chance of each kind of modifier, in percent.
 const Engine::Profile kProfiles[PRESET_COUNT] = {
-    //  neu hap ske sho fur sad sle lov mis dra gli daz foc lau smu sca bor hyp
-    {{6, 10, 7, 8, 4, 5, 5, 5, 8, 10, 4, 4, 5, 7, 6, 4, 4, 4}, 35, 20, 12, 25},
-    {{22, 6, 22, 2, 4, 5, 12, 2, 3, 2, 1, 4, 10, 2, 12, 1, 14, 1}, 25, 4, 6, 10},
-    {{4, 6, 4, 10, 4, 2, 3, 3, 22, 3, 10, 4, 2, 12, 6, 3, 2, 6}, 65, 35, 45, 55},
-    {{14, 16, 4, 2, 1, 10, 18, 14, 4, 1, 1, 4, 3, 6, 3, 6, 6, 1}, 20, 5, 8, 15},
-    {{5, 12, 6, 12, 8, 3, 2, 8, 5, 22, 3, 2, 3, 7, 8, 5, 2, 3}, 35, 35, 15, 35},
-    {{3, 2, 4, 10, 3, 2, 2, 1, 8, 4, 32, 8, 3, 4, 3, 4, 2, 12}, 55, 45, 55, 65},
+    //  neu hap ske sho fur sad sle lov mis dra gli daz foc lau smu sca bor hyp cnf exc prd shy
+    {{6, 10, 7, 8, 4, 5, 5, 5, 8, 10, 3, 4, 5, 7, 6, 4, 4, 4, 5, 6, 5, 5}, 25, 20, 8, 25},
+    {{22, 6, 22, 2, 4, 5, 12, 2, 3, 2, 0, 4, 10, 2, 12, 1, 14, 1, 7, 2, 4, 3}, 25, 4, 6, 10},
+    {{4, 6, 4, 10, 4, 2, 3, 3, 22, 3, 10, 4, 2, 12, 6, 3, 2, 6, 5, 8, 3, 2}, 65, 35, 45, 55},
+    {{14, 16, 4, 2, 1, 10, 18, 14, 4, 1, 0, 4, 3, 6, 3, 6, 6, 1, 4, 5, 4, 8}, 20, 5, 8, 15},
+    {{5, 12, 6, 12, 8, 3, 2, 8, 5, 22, 0, 2, 3, 7, 8, 5, 2, 3, 3, 10, 7, 3}, 35, 35, 15, 35},
+    {{3, 2, 4, 10, 3, 2, 2, 1, 8, 4, 32, 8, 3, 4, 3, 4, 2, 12, 8, 4, 2, 4}, 55, 45, 55, 65},
 };
 
 const char *const kArchNames[ARCH_COUNT] = {
     "neutral",  "happy",   "skeptical", "shocked", "furious", "sad",
     "sleepy",   "love",    "mischief",  "dramatic", "glitch", "dazed",
     "focus",    "laugh",   "smug",      "scared",  "bored",  "hypno",
+    "confused", "excited", "proud",     "shy",
 };
+
+// One exact base face, with no random extras. Used by the main face and by
+// the host contact sheet.
+ExpParams baseExpression(uint8_t arch) {
+  ExpParams p;
+  memset(&p, 0, sizeof(p));
+  p.arch = arch;
+  const Base &b = kBases[arch];
+  p.lidL = b.lidL;
+  p.lidR = b.lidR;
+  p.slantL = b.slantL;
+  p.slantR = b.slantR;
+  p.botL = b.botL;
+  p.botR = b.botR;
+  p.bowL = b.bowL;
+  p.bowR = b.bowR;
+  p.styleL = b.styleL;
+  p.styleR = b.styleR;
+  p.pupil = b.pupil;
+  p.gazeX = b.gazeX;
+  p.gazeY = b.gazeY;
+  p.bounce = b.bounce;
+  p.tempo = b.tempo;
+  p.eyeSize = b.eyeSize;
+  p.eyeAspect = b.eyeAspect;
+  p.effect = EFFECT_NONE;
+  if (arch == ARCH_HYPNO) p.divergence = -1;
+  if (arch == ARCH_GLITCH) p.divergence = 2;
+  if (arch == ARCH_CONFUSED) p.divergence = 1;
+  return p;
+}
 
 }  // namespace
 
 const char *archetypeName(Archetype arch) {
   if ((uint8_t)arch >= ARCH_COUNT) return "?";
   return kArchNames[arch];
+}
+
+const char *agentStateName(AgentState state) {
+  static const char *const kNames[AGENT_COUNT] = {"idle", "thinking", "waiting",
+                                                  "error", "done"};
+  if ((uint8_t)state >= AGENT_COUNT) return "?";
+  return kNames[state];
 }
 
 const Engine::Profile &Engine::profile() const {
@@ -136,7 +195,18 @@ void Engine::begin(const Settings &settings) {
   if (s_.seed == 0) s_.seed = 0x9E3779B9u;
   rng_.seed(s_.seed);
   buildDeck();
-  startExpression(0);
+  startHome(0);
+
+  // Blinks keep their own slow rhythm across expressions.
+  nextBlink_ = 1200 + rng_.range(2600);
+  blinkChain_ = 0;
+
+  // The eye pair starts centred, then drifts on a slow spring.
+  eyeMoveX_ = eyeMoveY_ = 0;
+  eyeMoveVX_ = eyeMoveVY_ = 0;
+  eyeMoveTX_ = rng_.between(-6.0f, 6.0f);
+  eyeMoveTY_ = rng_.between(-2.0f, 2.0f);
+  nextEyeMoveMs_ = 1200 + rng_.range(1800);
 }
 
 void Engine::applySettings(const Settings &settings, uint32_t nowMs) {
@@ -149,7 +219,11 @@ void Engine::applySettings(const Settings &settings, uint32_t nowMs) {
   if (rebuild) {
     rng_.seed(s_.seed);
     buildDeck();
-    startExpression(nowMs);
+    if (agentState_ == AGENT_IDLE) {
+      startHome(nowMs);
+    } else {
+      setAgentState(agentState_, nowMs);
+    }
   }
 }
 
@@ -169,9 +243,6 @@ uint8_t Engine::pickArchetype(const Profile &prof) {
 ExpParams Engine::sampleExpression() {
   const Profile &prof = profile();
 
-  auto R = [this](int lo, int hi) -> uint8_t {
-    return (uint8_t)(lo + (int)rng_.range((uint32_t)(hi - lo + 1)));
-  };
   auto S = [this](int lo, int hi) -> int8_t {
     return (int8_t)(lo + (int)rng_.range((uint32_t)(hi - lo + 1)));
   };
@@ -180,6 +251,17 @@ ExpParams Engine::sampleExpression() {
   memset(&p, 0, sizeof(p));
   p.arch = pickArchetype(prof);
   const Base &b = kBases[p.arch];
+
+  // The clean presets keep the glitch face but not its row slices.
+  const bool cleanPreset = s_.preset == PRESET_SPHERE ||
+                           s_.preset == PRESET_DEADPAN ||
+                           s_.preset == PRESET_TEDDY ||
+                           s_.preset == PRESET_SHOWMAN;
+
+  // A small cross-eye is part of these two looks, not a random extra.
+  if (p.arch == ARCH_HYPNO) p.divergence = -1;
+  if (p.arch == ARCH_GLITCH) p.divergence = 2;
+  if (p.arch == ARCH_CONFUSED) p.divergence = 1;
 
   p.lidL = clampU8((int)b.lidL + S(-1, 1), 0, 26);
   p.lidR = clampU8((int)b.lidR + S(-1, 1), 0, 26);
@@ -199,11 +281,16 @@ ExpParams Engine::sampleExpression() {
   p.eyeSize = clampU8((int)b.eyeSize + S(-1, 1), 0, 4);
   p.eyeAspect = clampU8((int)b.eyeAspect + S(-1, 1), 0, 2);
 
-  // A little extra life. The archetype stays readable.
-  if (rng_.chance(28)) p.styleL = (uint8_t)rng_.range(LID_COUNT);
-  if (rng_.chance(28)) p.styleR = (uint8_t)rng_.range(LID_COUNT);
-  if (rng_.chance(22)) p.bowL = (uint8_t)rng_.range(5);
-  if (rng_.chance(22)) p.bowR = (uint8_t)rng_.range(5);
+  // A little extra life. Both eyes get the same change, so the face stays
+  // clean; the asymmetric archetypes change one eye on purpose.
+  if (rng_.chance(prof.stylePct)) {
+    const uint8_t st = (uint8_t)rng_.range(LID_COUNT);
+    p.styleL = p.styleR = st;
+  }
+  if (rng_.chance(15)) {
+    const uint8_t bw = (uint8_t)rng_.range(3);
+    p.bowL = p.bowR = bw;
+  }
 
   // Asymmetric squints: one eye differs from the other.
   if (rng_.chance(prof.asymPct)) {
@@ -264,7 +351,7 @@ ExpParams Engine::sampleExpression() {
       if (rng_.chance(40)) p.effect = EFFECT_ZOOM;
       break;
     case ARCH_GLITCH:
-      p.effect = EFFECT_GLITCH;
+      p.effect = cleanPreset ? EFFECT_NONE : EFFECT_GLITCH;
       break;
     case ARCH_DAZED:
       if (rng_.chance(25)) p.effect = EFFECT_ZOOM;
@@ -275,11 +362,21 @@ ExpParams Engine::sampleExpression() {
     case ARCH_LAUGH:
       if (rng_.chance(18)) p.effect = EFFECT_SHAKE;
       break;
+    case ARCH_EXCITED:
+      if (rng_.chance(25)) p.effect = EFFECT_ZOOM;
+      break;
     default:
       break;
   }
   if (p.effect == EFFECT_NONE && s_.effects && rng_.chance(prof.effectPct)) {
-    p.effect = (uint8_t)(EFFECT_SHAKE + rng_.range(EFFECT_COUNT - 1));
+    // The clean presets do not use the row-sliced glitch. It is a gag for the
+    // goblin and glitch presets only.
+    if (cleanPreset) {
+      static const uint8_t kClean[3] = {EFFECT_SHAKE, EFFECT_FLASH, EFFECT_ZOOM};
+      p.effect = kClean[rng_.range(3)];
+    } else {
+      p.effect = (uint8_t)(EFFECT_SHAKE + rng_.range(EFFECT_COUNT - 1));
+    }
   }
   if (!s_.effects) p.effect = EFFECT_NONE;
 
@@ -399,14 +496,19 @@ void Engine::startExpression(uint32_t nowMs) {
     ++guard;
   } while (isRecent(sig_) && guard < 40);
 
+  beginExpression(nowMs, nextHoldMs());
+  onHome_ = false;
+}
+
+void Engine::beginExpression(uint32_t nowMs, uint32_t holdMs) {
   remember(sig_);
   ++shown_;
 
-  gazeX_ = p_.gazeX * 1.3f;
-  gazeY_ = p_.gazeY * 1.1f;
-  gazeTX_ = gazeX_;
-  gazeTY_ = gazeY_;
-  nextGazeMs_ = nowMs + 250 + rng_.range(900);
+  // Keep the pupils where they are and let them glide to the new face's look.
+  // A snap on every change reads as a reset and kills the motion.
+  gazeTX_ = p_.gazeX * 1.5f;
+  gazeTY_ = p_.gazeY * 1.2f;
+  nextGazeMs_ = nowMs + 250 + rng_.range(700);
 
   pupilScale_ = 0.58f;
   pupilV_ = 0;
@@ -414,9 +516,8 @@ void Engine::startExpression(uint32_t nowMs) {
   bobV_ = ((rng_.next() & 1u) ? 0.7f : -0.7f) * (18.0f + 18.0f * p_.bounce);
   squash_ = 0;
 
-  blinking_ = false;
-  blinkAmt_ = 0;
-  nextBlink_ = nowMs + 800 + rng_.range(3000);
+  // Do not reset the blink state or timer here. A face change must not cut a
+  // blink short or make him blink more often.
 
   flash_ = (p_.effect == EFFECT_FLASH) ? 1.0f : 0.0f;
   glitch_ = 0;
@@ -424,14 +525,93 @@ void Engine::startExpression(uint32_t nowMs) {
   shakeX_ = shakeY_ = 0;
   noiseSeed_ = sig_ ^ rng_.next();
 
+  // Each new face arrives with a small push in its own look direction, so a
+  // change reads as body language and not only as a different mask.
+  eyeMoveVX_ += (float)p_.gazeX * 3.2f;
+  eyeMoveVY_ += ((float)p_.bounce - 1.5f) * 3.0f;
+  eyeMoveTX_ = clampF((float)p_.gazeX * 3.4f, -13.5f, 13.5f);
+  eyeMoveTY_ = clampF(((float)p_.gazeY - 1.0f) * 1.6f, -8.2f, 8.2f);
+  nextEyeMoveMs_ = nowMs + 450 + rng_.range(900);
+
   exprStart_ = nowMs;
-  exprEnd_ = nowMs + nextHoldMs();
+  exprEnd_ = nowMs + holdMs;
   t_ = 0;
 }
 
-void Engine::forceNext(uint32_t nowMs) { startExpression(nowMs); }
+void Engine::setAgentState(AgentState state, uint32_t nowMs) {
+  if ((uint8_t)state >= AGENT_COUNT) state = AGENT_IDLE;
+  agentState_ = state;
+  errorFlip_ = false;
+
+  switch (state) {
+    case AGENT_THINKING:
+      startFixedFace(ARCH_FOCUS, nowMs, 0x3FFFFFFFu);
+      break;
+    case AGENT_INPUT:
+      startFixedFace(ARCH_SKEPTICAL, nowMs, 0x3FFFFFFFu);
+      break;
+    case AGENT_ERROR:
+      startFixedFace(ARCH_SHOCKED, nowMs, 1400);
+      break;
+    case AGENT_DONE:
+      startFixedFace(ARCH_HAPPY, nowMs, 0x3FFFFFFFu);
+      break;
+    default:
+      startHome(nowMs);
+      break;
+  }
+}
+
+void Engine::startFixedFace(uint8_t arch, uint32_t nowMs, uint32_t holdMs) {
+  if (arch >= ARCH_COUNT) arch = ARCH_NEUTRAL;
+  p_ = baseExpression(arch);
+  if (arch == ARCH_GLITCH) p_.effect = EFFECT_GLITCH;
+  sig_ = hashParams(p_);
+  beginExpression(nowMs, holdMs);
+  onHome_ = false;
+}
+
+void Engine::startHome(uint32_t nowMs) {
+  p_ = baseExpression(ARCH_NEUTRAL);
+  sig_ = hashParams(p_);
+  const uint32_t hold =
+      HOME_HOLD_MIN_MS + rng_.range(HOME_HOLD_MAX_MS - HOME_HOLD_MIN_MS + 1u);
+  beginExpression(nowMs, hold);
+  onHome_ = true;
+}
+
+void Engine::forceNext(uint32_t nowMs) {
+  // A fixed state keeps its own face. "next" restarts that face instead of
+  // cutting in a deck guest under the thinking rain or a check.
+  if (agentState_ != AGENT_IDLE) {
+    setAgentState(agentState_, nowMs);
+    return;
+  }
+  startExpression(nowMs);
+}
 
 void Engine::setFrozen(bool frozenNow) { frozen_ = frozenNow; }
+
+#ifndef ARDUINO
+void Engine::showReference(uint8_t arch, uint32_t nowMs) {
+  if (arch >= ARCH_COUNT) return;
+  p_ = baseExpression(arch);
+  sig_ = hashParams(p_);
+  beginExpression(nowMs, 5000u);
+
+  // The contact sheet shows the base look, centred and still.
+  agentState_ = AGENT_IDLE;
+  onHome_ = false;
+  gazeX_ = gazeTX_;
+  gazeY_ = gazeTY_;
+  gazeVX_ = gazeVY_ = 0;
+  nextGazeMs_ = nowMs + 1000000u;
+  eyeMoveX_ = eyeMoveY_ = 0;
+  eyeMoveVX_ = eyeMoveVY_ = 0;
+  eyeMoveTX_ = eyeMoveTY_ = 0;
+  nextEyeMoveMs_ = nowMs + 1000000u;
+}
+#endif
 
 void Engine::updateBlink(uint32_t nowMs) {
   if (blinking_) {
@@ -440,12 +620,16 @@ void Engine::updateBlink(uint32_t nowMs) {
       blinking_ = false;
       blinkAmt_ = 0;
       const bool sleepy = p_.arch == ARCH_SLEEPY || p_.arch == ARCH_BORED;
-      const uint8_t doubleChance = p_.arch == ARCH_SCARED ? 35 : 18;
-      if (rng_.chance(doubleChance)) {
-        nextBlink_ = nowMs + 90 + rng_.range(130);
+      const bool anxious = p_.arch == ARCH_SCARED || p_.arch == ARCH_GLITCH;
+      // One rare double blink is possible. A third blink in a row is not.
+      if (blinkChain_ == 0 && rng_.chance(6)) {
+        blinkChain_ = 1;
+        nextBlink_ = nowMs + 160 + rng_.range(140);
       } else {
-        uint32_t wait = 2300 + rng_.range(5200);
-        if (sleepy) wait = (uint32_t)((float)wait * 1.6f);
+        blinkChain_ = 0;
+        uint32_t wait = 6500 + rng_.range(8000);
+        if (sleepy) wait = (uint32_t)((float)wait * 1.8f);
+        if (anxious) wait = (uint32_t)((float)wait * 0.75f);
         if (s_.energy > 1.01f) wait = (uint32_t)((float)wait / s_.energy);
         nextBlink_ = nowMs + wait;
       }
@@ -460,10 +644,10 @@ void Engine::updateBlink(uint32_t nowMs) {
   if ((int32_t)(nowMs - nextBlink_) >= 0) {
     blinking_ = true;
     blinkStart_ = nowMs;
-    blinkDur_ = 130 + rng_.range(90);
-    if (p_.arch == ARCH_SLEEPY) blinkDur_ += 160;
-    if (p_.arch == ARCH_SCARED) blinkDur_ -= 25;
-    if (blinkDur_ < 90) blinkDur_ = 90;
+    blinkDur_ = 240 + rng_.range(121);
+    if (p_.arch == ARCH_SLEEPY) blinkDur_ += 120;
+    if (p_.arch == ARCH_SCARED) blinkDur_ -= 40;
+    if (blinkDur_ < 180) blinkDur_ = 180;
   }
 }
 
@@ -479,10 +663,19 @@ void Engine::updateEffects(float dt) {
   zoom_ = 1.0f;
   if (p_.effect == EFFECT_ZOOM) zoom_ = 1.0f + 0.04f * sinf(t_ * 2.4f);
 
-  float amp = 0;
-  if (p_.effect == EFFECT_SHAKE) amp = 2.6f * expf(-t_ * 1.1f);
-  shakeX_ = (int)lroundf(sinf(t_ * 61.0f + (float)(noiseSeed_ % 7u)) * amp);
-  shakeY_ = (int)lroundf(cosf(t_ * 73.0f + (float)(noiseSeed_ % 5u)) * amp * 0.6f);
+  // A rapid shake with a wide bounce behind it, so the whole eye pair
+  // travels across the screen before the shake runs out.
+  int sx = 0, sy = 0;
+  if (p_.effect == EFFECT_SHAKE) {
+    const float decay = expf(-t_ * 0.95f);
+    const float ph = (float)(noiseSeed_ % 23u);
+    sx = (int)lroundf((sinf(t_ * 15.0f + ph * 0.7f) * 11.0f +
+                       sinf(t_ * 63.0f + ph) * 3.5f) * decay);
+    sy = (int)lroundf((cosf(t_ * 12.0f + ph * 0.5f) * 5.5f +
+                       cosf(t_ * 71.0f + ph) * 2.0f) * decay);
+  }
+  shakeX_ = sx;
+  shakeY_ = sy;
 
   if (!s_.effects) {
     flash_ = 0;
@@ -495,9 +688,33 @@ void Engine::updateEffects(float dt) {
 void Engine::update(float dt, uint32_t nowMs) {
   if (dt > 0.06f) dt = 0.06f;
   if (frozen_) {
-    exprEnd_ = nowMs + 2000;
-  } else if ((int32_t)(nowMs - exprEnd_) >= 0) {
-    startExpression(nowMs);
+    // Pause the phase timer, so play() keeps the time that was left.
+    if (!frozenPrev_) {
+      frozenPrev_ = true;
+      frozenLastMs_ = nowMs;
+    } else {
+      const uint32_t delta = nowMs - frozenLastMs_;
+      frozenLastMs_ = nowMs;
+      exprEnd_ += delta;
+      exprStart_ += delta;
+    }
+  } else {
+    frozenPrev_ = false;
+    if ((int32_t)(nowMs - exprEnd_) >= 0) {
+      if (agentState_ == AGENT_ERROR) {
+        // A broken face that flips between shocked and glitched.
+        errorFlip_ = !errorFlip_;
+        startFixedFace(errorFlip_ ? ARCH_GLITCH : ARCH_SHOCKED, nowMs, 1400);
+      } else if (agentState_ == AGENT_THINKING) {
+        startFixedFace(ARCH_FOCUS, nowMs, 0x3FFFFFFFu);
+      } else if (agentState_ == AGENT_INPUT) {
+        startFixedFace(ARCH_SKEPTICAL, nowMs, 0x3FFFFFFFu);
+      } else if (onHome_) {
+        startExpression(nowMs);
+      } else {
+        startHome(nowMs);
+      }
+    }
   }
 
   t_ = (nowMs - exprStart_) * 0.001f;
@@ -505,22 +722,115 @@ void Engine::update(float dt, uint32_t nowMs) {
 
   // Gaze: look at a new random point now and then. Spring to it.
   if ((int32_t)(nowMs - nextGazeMs_) >= 0 || nextGazeMs_ == 0) {
-    float spread = 1.0f;
-    if (p_.arch == ARCH_DAZED) spread = 2.2f;
-    else if (p_.arch == ARCH_GLITCH) spread = 2.0f;
-    else if (p_.arch == ARCH_FOCUS) spread = 0.35f;
-    else if (p_.arch == ARCH_SLEEPY || p_.arch == ARCH_BORED) spread = 0.6f;
-    gazeTX_ = p_.gazeX * 1.3f + rng_.between(-spread, spread);
-    gazeTY_ = p_.gazeY * 1.1f + rng_.between(-spread * 0.7f, spread * 0.7f);
-    nextGazeMs_ = nowMs + 280 + rng_.range(1500);
+    // The pupils travel further now. On the main face they scan the desk; on a
+    // guest they flick about more, except on a stare.
+    float spreadX = 2.8f;
+    float spreadY = 1.9f;
+    uint32_t gapMs = 260u + rng_.range(650);
+    if (agentState_ == AGENT_INPUT) {
+      spreadX = 1.3f;
+      spreadY = 0.9f;
+      gapMs = 600u + rng_.range(600);
+    } else if (onHome_) {
+      spreadX = 4.4f;
+      spreadY = 3.0f;
+      gapMs = 280u + rng_.range(780);
+    } else if (p_.arch == ARCH_DAZED) {
+      spreadX = 3.4f;
+      spreadY = 2.5f;
+    } else if (p_.arch == ARCH_GLITCH) {
+      spreadX = 3.2f;
+      spreadY = 2.3f;
+    } else if (p_.arch == ARCH_FOCUS) {
+      spreadX = 0.9f;
+      spreadY = 0.6f;
+    } else if (p_.arch == ARCH_SLEEPY || p_.arch == ARCH_BORED) {
+      spreadX = 1.5f;
+      spreadY = 1.0f;
+    } else if (p_.arch == ARCH_SCARED) {
+      spreadX = 3.4f;
+      spreadY = 2.7f;
+      gapMs = 180u + rng_.range(420);
+    }
+    gazeTX_ = p_.gazeX * 1.5f + rng_.between(-spreadX, spreadX);
+    gazeTY_ = p_.gazeY * 1.2f + rng_.between(-spreadY, spreadY);
+    nextGazeMs_ = nowMs + gapMs;
   }
 
-  const float gazeK = 110.0f;
-  const float gazeC = 13.5f;
+  const float gazeK = 190.0f;
+  const float gazeC = 23.0f;
   gazeVX_ += (gazeK * (gazeTX_ - gazeX_) - gazeC * gazeVX_) * dt;
   gazeX_ += gazeVX_ * dt;
   gazeVY_ += (gazeK * (gazeTY_ - gazeY_) - gazeC * gazeVY_) * dt;
   gazeY_ += gazeVY_ * dt;
+
+  // The whole eye pair drifts across the screen on a slow spring, like a big
+  // stage face. The pupils still move separately inside the eyes.
+  if ((int32_t)(nowMs - nextEyeMoveMs_) >= 0) {
+    // The whole eye pair is the head. Give it a target that is often far from
+    // where it is now, so each sweep crosses a real part of the screen.
+    float ampX = 13.5f;
+    float ampY = 8.2f;
+    uint32_t waitLo = 900u;
+    uint32_t waitHi = 2600u;
+    if (!onHome_) {
+      // A lively face moves more; a heavy or staring face moves less.
+      ampX = 10.5f + 0.8f * (float)p_.bounce;
+      ampY = 5.6f + 0.6f * (float)p_.bounce;
+      waitLo = 800u;
+      waitHi = 2400u;
+      if (p_.arch == ARCH_FOCUS) {
+        ampX = 4.5f;
+        ampY = 3.0f;
+      } else if (p_.arch == ARCH_SLEEPY) {
+        ampX = 6.5f;
+        ampY = 3.4f;
+      } else if (p_.arch == ARCH_BORED) {
+        ampX = 7.0f;
+        ampY = 3.5f;
+      } else if (p_.arch == ARCH_FURIOUS || p_.arch == ARCH_SCARED) {
+        ampX += 1.2f;
+        ampY += 0.8f;
+        waitLo = 650u;
+      }
+    }
+
+    // A held state should not wander like a playful guest.
+    if (agentState_ == AGENT_INPUT) {
+      ampX = 5.0f;
+      ampY = 3.2f;
+      waitLo = 1200u;
+      waitHi = 2600u;
+    }
+
+    float tx = 0.0f;
+    for (uint8_t tries = 0; tries < 8; ++tries) {
+      tx = rng_.between(-ampX, ampX);
+      if (fabsf(tx - eyeMoveX_) >= ampX * 0.55f) break;
+    }
+    float ty = 0.0f;
+    for (uint8_t tries = 0; tries < 6; ++tries) {
+      ty = rng_.between(-ampY, ampY);
+      if (fabsf(ty - eyeMoveY_) >= ampY * 0.35f) break;
+    }
+    eyeMoveTX_ = tx;
+    eyeMoveTY_ = ty;
+    nextEyeMoveMs_ = nowMs + waitLo + rng_.range(waitHi - waitLo + 1);
+
+    // More than half the time the pupils look where the head is going, so a
+    // sweep reads as one look and not as two independent motions.
+    if (rng_.chance(55)) {
+      gazeTX_ = p_.gazeX * 1.5f + (tx / ampX) * 3.2f;
+      gazeTY_ = p_.gazeY * 1.2f + (ty / ampY) * 1.8f;
+      nextGazeMs_ = nowMs + 300u + rng_.range(650);
+    }
+  }
+  const float eyeK = 20.0f;
+  const float eyeC = 8.6f;
+  eyeMoveVX_ += (eyeK * (eyeMoveTX_ - eyeMoveX_) - eyeC * eyeMoveVX_) * dt;
+  eyeMoveX_ += eyeMoveVX_ * dt;
+  eyeMoveVY_ += (eyeK * (eyeMoveTY_ - eyeMoveY_) - eyeC * eyeMoveVY_) * dt;
+  eyeMoveY_ += eyeMoveVY_ * dt;
 
   const float div = p_.divergence * 1.1f;
   gazeLX_ = gazeX_ + div;

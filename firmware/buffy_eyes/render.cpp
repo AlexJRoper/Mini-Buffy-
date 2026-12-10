@@ -5,8 +5,9 @@
 //
 // The look is Buffy's own: two tall oval eyes, a cream sclera, a large dark
 // pupil and two catchlights. There are no brows, no icon props, no iris rings
-// and no halo. The screen shows the eyes only; the "w" mouth is a groove in the
-// printed head.
+// and no halo. The idle screen shows the eyes only; the state screens add
+// falling code, a small prompt mark, pupil checks or the session text. The "w"
+// mouth is a groove in the printed head.
 //
 // The renderer paints a grey shade buffer with rounded shapes, then turns that
 // buffer into one bit per pixel. The solid palette uses a hard edge, which
@@ -27,8 +28,8 @@ constexpr int H = SCREEN_H;
 
 // The eye before the user shape controls and the bounce. Tall and big, with a
 // small gap, like the reference art.
-constexpr float EYE_RX = 16.5f;
-constexpr float EYE_RY = 19.3f;
+constexpr float EYE_RX = 17.5f;
+constexpr float EYE_RY = 20.6f;
 
 uint8_t g_shade[W * H];
 
@@ -154,7 +155,7 @@ float eyeHalfHeight(float u, float ry, float n) {
 void drawEye(const Engine &engine, bool left, float cx, float cy, float rx,
              float ry, float n, uint8_t lidRows, uint8_t botRows, int8_t slant,
              uint8_t bow, uint8_t style, uint8_t pupilLevel, float gazeX,
-             float gazeY, float pupilScale) {
+             float gazeY, float pupilScale, bool checkPupil) {
   const uint8_t ink = 255;
 
   // 1. The white of the eye.
@@ -166,25 +167,33 @@ void drawEye(const Engine &engine, bool left, float cx, float cy, float rx,
   pupilR = clampf(pupilR, 2.0f, fminf(rx, ry) - 1.8f);
   const float pupilRY = fminf(pupilR * 1.30f, ry - 1.6f);
 
-  // A heavy upper lid rolls the eye up a little. This is what makes a squint
-  // read as a squint and not as a smaller eye.
-  const float lift = (float)lidRows * 0.07f;
+  // A heavy upper lid rolls the eye up a little. The pupil also sits a touch
+  // high in the eye, as in the reference art.
+  const float lift = (float)lidRows * 0.07f + ry * 0.025f;
 
-  const float maxGX = fmaxf(0.0f, rx - pupilR - 1.5f);
-  const float maxGY = fmaxf(0.0f, ry - pupilRY - 1.6f);
+  const float maxGX = fmaxf(0.0f, rx - pupilR - 1.2f);
+  const float maxGY = fmaxf(0.0f, ry - pupilRY - 1.3f);
   const float ix = cx + clampf(gazeX, -maxGX, maxGX);
   const float iy = clampf(cy + clampf(gazeY, -maxGY, maxGY) - lift,
                           cy - maxGY, cy + maxGY);
 
-  fillDisc(ix, iy, pupilR * 0.97f, pupilRY, 0);
+  if (checkPupil) {
+    // Done state: the pupil becomes a bold check mark on the white eye.
+    const float k = fminf(pupilR, pupilRY);
+    strokeSegment(ix - k * 0.48f, iy + k * 0.02f, ix - k * 0.10f,
+                  iy + k * 0.42f, 2.6f, 0);
+    strokeSegment(ix - k * 0.10f, iy + k * 0.42f, ix + k * 0.50f,
+                  iy - k * 0.44f, 2.6f, 0);
+  } else {
+    fillDisc(ix, iy, pupilR * 0.97f, pupilRY, 0);
 
-  // 3. Two catchlights. This is the Buffy signature: a big soft light at the
-  //    upper left, which breaks the pupil edge, and a small dot at the lower
-  //    right.
-  fillDisc(ix - pupilR * 0.42f, iy - pupilRY * 0.44f, pupilR * 0.34f,
-           pupilR * 0.34f, ink);
-  fillDisc(ix + pupilR * 0.42f, iy + pupilRY * 0.38f, pupilR * 0.15f,
-           pupilR * 0.15f, ink);
+    // 3. Two catchlights. This is the Buffy signature: a big light at the
+    //    upper left with a clear black rim, and a small dot below right.
+    fillDisc(ix - pupilR * 0.42f, iy - pupilRY * 0.44f, pupilR * 0.32f,
+             pupilR * 0.32f, ink);
+    fillDisc(ix + pupilR * 0.44f, iy + pupilRY * 0.38f, pupilR * 0.15f,
+             pupilR * 0.15f, ink);
+  }
 
   // 4. Lids. They cut the eye, so they also cut the pupil.
   const float blink = engine.blink();
@@ -207,8 +216,7 @@ void drawEye(const Engine &engine, bool left, float cx, float cy, float rx,
     } else if (style == LID_KINK) {
       bowLift = (float)bow * clampf(0.55f - 0.55f * inward, 0.0f, 1.0f);
     }
-    const float topEdge = (cy - ry) + lid + (float)slant * inward - bowLift +
-                          (lid / 30.0f) * u * u * 1.8f;
+    const float topEdge = (cy - ry) + lid + (float)slant * inward - bowLift;
     if (topEdge > top) {
       vSpan(x, top, fminf(topEdge, cy + ry + 2.0f), 0);
     }
@@ -245,6 +253,58 @@ uint32_t hash32(uint32_t h) {
   return h;
 }
 
+// Matrix-style code rain for the thinking state. Small 3 x 5 glyphs fall in
+// columns with a trail of single dots above each one. The eyes are drawn
+// after this, so the face sits in front of the falling code.
+constexpr uint8_t kCodeGlyphs[8][5] = {
+    {0b111, 0b101, 0b101, 0b101, 0b111},  // 0
+    {0b010, 0b110, 0b010, 0b010, 0b111},  // 1
+    {0b111, 0b001, 0b011, 0b100, 0b111},  // 7
+    {0b000, 0b010, 0b111, 0b010, 0b000},  // +
+    {0b101, 0b011, 0b010, 0b011, 0b101},  // crossed lines
+    {0b000, 0b010, 0b000, 0b010, 0b000},  // :
+    {0b111, 0b100, 0b110, 0b100, 0b111},  // E
+    {0b101, 0b101, 0b111, 0b101, 0b101},  // H
+};
+
+void drawCodeGlyph(int x, int y, uint8_t glyph) {
+  const uint8_t *rows = kCodeGlyphs[glyph & 7u];
+  for (int ry = 0; ry < 5; ++ry) {
+    for (int rx = 0; rx < 3; ++rx) {
+      if (rows[ry] & (0b100 >> rx)) blendPx(x + rx, y + ry, 255, 1.0f);
+    }
+  }
+}
+
+void drawCodeRain(float seconds) {
+  constexpr int kColumns = 20;
+  constexpr int kPitch = 6;
+  for (int col = 0; col < kColumns; ++col) {
+    const int x = 4 + col * kPitch;
+    const uint32_t seed =
+        hash32(0x9E3779B9u + (uint32_t)col * 0x85EBCA6Bu);
+    const float speed = 8.0f + (float)((seed >> 8) & 15u);        // 8..23 px/s
+    const float length = 14.0f + (float)((seed >> 12) & 15u) * 1.3f;
+    const float span = (float)H + length + 6.0f;
+    const float head =
+        fmodf(seconds * speed + (float)(seed & 63u), span) - length;
+
+    // The trail of dots above the head.
+    for (float y = head - 3.0f; y > head - length; y -= 2.5f) {
+      const int yy = (int)floorf(y);
+      if (yy >= 0 && yy < H) blendPx(x + 1, yy, 255, 1.0f);
+    }
+
+    // The head is a full glyph; it changes about three times a second.
+    const int hy = (int)floorf(head);
+    if (hy > -5 && hy < H) {
+      const uint8_t glyph =
+          (uint8_t)(hash32(seed ^ (uint32_t)(seconds * 3.0f)) & 7u);
+      drawCodeGlyph(x, hy, glyph);
+    }
+  }
+}
+
 }  // namespace
 
 void renderFrame(const Engine &engine, uint8_t *frame) {
@@ -254,6 +314,7 @@ void renderFrame(const Engine &engine, uint8_t *frame) {
   const Settings &s = engine.settings();
   const ExpParams &p = engine.params();
   const Palette &pal = s.palette;
+  const AgentState state = engine.agentState();
 
   const float zoom = engine.zoom();
   float rx = EYE_RX * s.shapes.eyeScale * zoom;
@@ -263,16 +324,6 @@ void renderFrame(const Engine &engine, uint8_t *frame) {
   ry *= (1.0f - sq);
   if (rx < 4.0f) rx = 4.0f;
   if (ry < 4.0f) ry = 4.0f;
-
-  // Keep the eyes apart at every size.
-  float gap = s.shapes.eyeGap;
-  if (gap < 2.0f * rx + 10.0f) gap = 2.0f * rx + 10.0f;
-  if (gap > 68.0f) gap = 68.0f;
-
-  const float cy = s.shapes.eyeY + engine.bobY();
-  const float lx = 64.0f - gap * 0.5f;
-  const float rxp = 64.0f + gap * 0.5f;
-  const float n = s.shapes.roundness;
 
   // Each expression can make both eyes bigger or smaller, taller or wider,
   // and one eye can be bigger than the other.
@@ -287,16 +338,55 @@ void renderFrame(const Engine &engine, uint8_t *frame) {
   const float rxR = fmaxf(4.0f, rx * sizeK * aspectX * (1.0f - asym));
   const float ryR = fmaxf(4.0f, ry * sizeK * aspectY * (1.0f - asym * 0.5f));
 
+  // Keep the eyes apart and fully on screen at every allowed size.
+  float gap = s.shapes.eyeGap;
+  if (gap < rxL + rxR + 10.0f) gap = rxL + rxR + 10.0f;
+  if (gap > 68.0f) gap = 68.0f;
+
+  const float maxRy = fmaxf(ryL, ryR);
+  float cy = s.shapes.eyeY + engine.bobY() + engine.eyeMoveY();
+  if (cy < maxRy + 1.5f) cy = maxRy + 1.5f;
+  if (cy > (float)H - maxRy - 1.5f) cy = (float)H - maxRy - 1.5f;
+  const float baseL = 64.0f - gap * 0.5f;
+  const float baseR = 64.0f + gap * 0.5f;
+  const float minShift = 1.5f - (baseL - rxL);
+  const float maxShift = (float)W - 1.5f - (baseR + rxR);
+  const float shiftX = clampf(engine.eyeMoveX(), minShift, maxShift);
+  const float lx = baseL + shiftX;
+  const float rxp = baseR + shiftX;
+  const float n = s.shapes.roundness;
+
   const float pupilScale = s.shapes.pupilScale * engine.pupilScale();
+  const bool checks = engine.checkPupils();
+
+  // Thinking: code rain behind the eyes. It is drawn before the eyes, so the
+  // face sits in front of the falling glyphs.
+  if (state == AGENT_THINKING) {
+    drawCodeRain(engine.expressionAge());
+  }
 
   drawEye(engine, true, lx, cy, rxL, ryL, n, p.lidL, p.botL, p.slantL, p.bowL,
-          p.styleL, p.pupil, engine.gazeLX(), engine.gazeLY(), pupilScale);
+          p.styleL, p.pupil, engine.gazeLX(), engine.gazeLY(), pupilScale,
+          checks);
   drawEye(engine, false, rxp, cy, rxR, ryR, n, p.lidR, p.botR, p.slantR,
           p.bowR, p.styleR, p.pupil, engine.gazeRX(), engine.gazeRY(),
-          pupilScale);
+          pupilScale, checks);
+
+  // Waiting for approval: one small question mark in the gap above the eyes.
+  if (state == AGENT_INPUT) {
+    const uint8_t ink = 255;
+    strokeSegment(60.0f, 4.4f, 61.7f, 2.7f, 1.5f, ink);
+    strokeSegment(61.7f, 2.7f, 64.0f, 2.7f, 1.5f, ink);
+    strokeSegment(64.0f, 2.7f, 65.7f, 4.4f, 1.5f, ink);
+    strokeSegment(65.7f, 4.4f, 64.0f, 6.4f, 1.5f, ink);
+    strokeSegment(64.0f, 6.4f, 64.0f, 7.9f, 1.5f, ink);
+    fillDisc(64.0f, 10.0f, 0.9f, 0.9f, ink);
+  }
 
   if (engine.flash() > 0.004f) {
-    const int add = (int)lroundf(engine.flash() * 110.0f);
+    // The solid palette has a hard threshold, so the flash must reach the
+    // threshold to show on the black background.
+    const int add = (int)lroundf(engine.flash() * 255.0f);
     for (int i = 0; i < W * H; ++i) {
       const int v = (int)g_shade[i] + add;
       g_shade[i] = (uint8_t)(v > 255 ? 255 : v);
@@ -316,7 +406,6 @@ void renderFrame(const Engine &engine, uint8_t *frame) {
   const uint32_t ageStep =
       (uint32_t)(engine.expressionAge() * 18.0f) * 19349663u;
 
-  const int level = pal.level;
   const bool outline = pal.ink == INK_OUTLINE;
   const bool dither = pal.ink == INK_MIST;
 
@@ -352,9 +441,9 @@ void renderFrame(const Engine &engine, uint8_t *frame) {
         bit = (e1 + e2) > 64;
         if (rowInvert) bit = !bit;
       } else if (dither) {
-        int v = ((int)sval * level) >> 8;
+        int v = sval;
         if (rowInvert) v = 255 - v;
-        const int threshold = ((int)BAYER8[(y & 7) * 8 + (x & 7)] << 2) + 2;
+        const int threshold = (int)BAYER8[(y & 7) * 8 + (x & 7)] << 2;
         bit = v > threshold;
       } else {
         bit = sval > 127;

@@ -2,6 +2,7 @@
 """Make the preview PNGs from the raw frames written by preview.cpp.
 
 Run:  /tmp/buffyvenv/bin/python firmware/tools/sheet.py /tmp/buffy_frames
+Face sheet only:  ... /tmp/buffy_frames face
 """
 
 import csv
@@ -51,7 +52,7 @@ def read_frame(path):
     return img
 
 
-def panel(frame, label, scale):
+def panel(frame, scale):
     w, h = W * scale, H * scale
     img = Image.new("RGB", (w, h), PANEL)
     white = frame.convert("RGB").resize((w, h), Image.NEAREST)
@@ -80,6 +81,7 @@ def expression_sheet(outdir, dest):
         if row not in selected:
             selected.append(row)
 
+    n_arch = len({row["archetype"] for row in selected})
     n_rows = (len(selected) + COLS - 1) // COLS
     cell_w = W * SCALE
     cell_h = H * SCALE + LABEL_H
@@ -96,7 +98,8 @@ def expression_sheet(outdir, dest):
     d.text((MARGIN, 20), "BUFFY  /  expression engine", font=title, fill=TEXT)
     d.text(
         (MARGIN, 52),
-        "one deck, no repeats: 18 base archetypes x random eye modifiers",
+        "%d clean base archetypes, then deck faces with random eye modifiers"
+        % n_arch,
         font=sub,
         fill=DIM,
     )
@@ -106,7 +109,7 @@ def expression_sheet(outdir, dest):
         cy = header_h + GAP + (i // COLS) * (cell_h + GAP)
         num = int(row["index"])
         frame = read_frame(os.path.join(outdir, "frame_%02d.bin" % num))
-        sheet.paste(panel(frame, row["archetype"], SCALE), (cx, cy + LABEL_H))
+        sheet.paste(panel(frame, SCALE), (cx, cy + LABEL_H))
         d.rectangle(
             [cx - 1, cy + LABEL_H - 1, cx + cell_w, cy + LABEL_H + H * SCALE],
             outline=BORDER,
@@ -116,8 +119,8 @@ def expression_sheet(outdir, dest):
                font=label, fill=TEXT)
 
     footer = (
-        "preset SPHERE   seed 20261209   %d of 1024 expressions in this deck"
-        % len(selected)
+        "preset SPHERE   seed 20261209   %d reference + %d deck faces"
+        % (n_arch, max(0, len(selected) - n_arch))
     )
     d.text((MARGIN, sheet_h - 36), footer, font=sub, fill=DIM)
     sheet.save(dest)
@@ -142,10 +145,109 @@ def palette_strip(outdir, dest):
         frame = read_frame(os.path.join(outdir, "palette_%u.bin" % i))
         x = margin + gap + i * (cell_w + gap)
         y = 72
-        sheet.paste(panel(frame, name, scale), (x, y))
+        sheet.paste(panel(frame, scale), (x, y))
         d.rectangle([x - 1, y - 1, x + cell_w, y + cell_h], outline=BORDER)
         d.text((x + 2, y + cell_h + 5), name, font=label, fill=TEXT)
 
+    sheet.save(dest)
+    print("wrote", dest, sheet.size)
+
+
+FBG = (11, 12, 14)
+FPANEL = (0, 0, 0)
+FBORDER = (48, 49, 54)
+FTEXT = (242, 238, 226)
+FDIM = (140, 135, 125)
+FACCENT = (232, 221, 189)
+
+def face_sheet(outdir, dest):
+    state_names = ["IDLE", "THINKING", "WAITING", "ERROR", "DONE"]
+    scale = 3
+    cell_w, cell_h = W * scale, H * scale
+    label_h = 26
+    gap, margin = 16, 24
+    cols = 6
+    sheet_w = cols * cell_w + (cols + 1) * gap + 2 * margin
+
+    with open(os.path.join(outdir, "manifest.csv"), newline="") as f:
+        rows = list(csv.DictReader(f))
+    n_arch = len({row["archetype"] for row in rows})
+    rows = rows[:n_arch]
+
+    state_rows = 1
+    arch_rows = max(1, (len(rows) + cols - 1) // cols)
+    header_h = 98
+    section_h = 34
+    row_h = cell_h + label_h
+    sheet_h = (header_h + section_h + state_rows * row_h + 24 + section_h +
+               arch_rows * row_h + (arch_rows - 1) * gap + 2 * gap + 44)
+
+    sheet = Image.new("RGB", (sheet_w, sheet_h), FBG)
+    d = ImageDraw.Draw(sheet)
+    title = load_font(30)
+    sub = load_font(15)
+    section = load_font(16)
+    label = load_font(13)
+    small = load_font(10)
+
+    d.text((margin, 22), "BUFFY  /  face sheet", font=title, fill=FTEXT)
+    d.text((margin, 60),
+           "5 agent states and %d eye archetypes, drawn by the same renderer as the board"
+           % n_arch,
+           font=sub, fill=FDIM)
+
+    y = header_h
+    d.text((margin, y), "AGENT STATES  /  what the screen shows during a turn",
+           font=section, fill=FACCENT)
+    y += section_h
+    state_w = 5 * cell_w + 4 * gap
+    x0 = (sheet_w - state_w) // 2
+    for i, name in enumerate(state_names):
+        x = x0 + i * (cell_w + gap)
+        if name == "ERROR":
+            a = read_frame(os.path.join(outdir, "state_3.bin"))
+            b = read_frame(os.path.join(outdir, "state_5.bin"))
+            aw = cell_w // 2 - 2
+            ah = aw * H // W
+            pa = a.convert("RGB").resize((aw, ah), Image.NEAREST)
+            pb = b.convert("RGB").resize((aw, ah), Image.NEAREST)
+            py = y + label_h + (cell_h - ah) // 2
+            sheet.paste(pa, (x, py))
+            sheet.paste(pb, (x + aw + 4, py))
+            d.rectangle([x - 1, y + label_h - 1, x + cell_w, y + label_h + cell_h],
+                        outline=FBORDER)
+            d.text((x + 2, y + 5), "%d  ERROR" % (i + 1), font=label,
+                   fill=FTEXT)
+            d.text((x + aw // 2 - 22, y + label_h + cell_h - 14), "SHOCKED",
+                   font=small, fill=FDIM)
+            d.text((x + aw + 4 + aw // 2 - 20, y + label_h + cell_h - 14),
+                   "GLITCH", font=small, fill=FDIM)
+            continue
+        frame = read_frame(os.path.join(outdir, "state_%u.bin" % i))
+        sheet.paste(panel(frame, scale), (x, y + label_h))
+        d.rectangle([x - 1, y + label_h - 1, x + cell_w, y + label_h + cell_h],
+                    outline=FBORDER)
+        d.text((x + 2, y + 5), "%d  %s" % (i + 1, name), font=label,
+               fill=FTEXT)
+    y += row_h + 24
+
+    d.text((margin, y), "%d EYE ARCHETYPES  /  the clean base faces" % n_arch,
+           font=section, fill=FACCENT)
+    y += section_h
+    for i, row in enumerate(rows):
+        x = margin + gap + (i % cols) * (cell_w + gap)
+        cy = y + (i // cols) * (row_h + gap)
+        frame = read_frame(os.path.join(outdir, "frame_%02d.bin" % int(row["index"])))
+        sheet.paste(panel(frame, scale), (x, cy + label_h))
+        d.rectangle([x - 1, cy + label_h - 1, x + cell_w, cy + label_h + cell_h],
+                    outline=FBORDER)
+        name = row["archetype"].upper()
+        d.text((x + 2, cy + 5), "%02d  %s" % (i + 1, name), font=label,
+               fill=FTEXT)
+
+    d.text((margin, sheet_h - 32),
+           "128 x 64 white OLED   /   every frame comes from the expression engine",
+           font=sub, fill=FDIM)
     sheet.save(dest)
     print("wrote", dest, sheet.size)
 
@@ -168,8 +270,13 @@ def motion_gif(outdir, dest):
 
 def main():
     outdir = sys.argv[1] if len(sys.argv) > 1 else "/tmp/buffy_frames"
+    only = sys.argv[2].lower() if len(sys.argv) > 2 else ""
+    if only in ("face", "faces"):
+        face_sheet(outdir, "firmware/face_sheet.png")
+        return
     expression_sheet(outdir, "firmware/expression_sheet.png")
     palette_strip(outdir, "firmware/palette_strip.png")
+    face_sheet(outdir, "firmware/face_sheet.png")
     motion_gif(outdir, "firmware/expression_motion.gif")
 
 

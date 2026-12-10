@@ -16,7 +16,6 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
-#include <cstring>
 #include <sys/stat.h>
 #include <vector>
 
@@ -134,9 +133,13 @@ int main(int argc, char **argv) {
   }
 
   uint32_t now = 1000;
-  for (int i = 0; i < count; ++i) {
-    engine.forceNext(now);
+  auto emit = [&](int i) {
     for (int k = 0; k < 18; ++k) {  // about 0.6 s after the expression starts
+      now += 33;
+      engine.update(0.033f, now);
+    }
+    // Do not catch a blink in the contact sheet.
+    for (int k = 0; k < 20 && engine.blink() > 0.01f; ++k) {
       now += 33;
       engine.update(0.033f, now);
     }
@@ -156,6 +159,18 @@ int main(int argc, char **argv) {
               p.lidL, p.lidR, p.slantL, p.slantR, p.botL, p.botR, p.pupil,
               p.effect);
     }
+  };
+
+  // The first frames are one guaranteed face per archetype, so the contact
+  // sheet shows every archetype even when a preset gives one a low weight.
+  int i = 0;
+  for (; i < count && i < ARCH_COUNT; ++i) {
+    engine.showReference((uint8_t)i, now);
+    emit(i);
+  }
+  for (; i < count; ++i) {
+    engine.forceNext(now);
+    emit(i);
   }
   if (manifest) fclose(manifest);
 
@@ -183,7 +198,40 @@ int main(int argc, char **argv) {
     writeFrame(path, frame);
   }
 
-  // 6. Palette strip: the same face in all five palettes.
+  // 6. Agent state frames for the face sheet.
+  Engine states;
+  states.begin(s);
+  uint32_t stateNow = 1000;
+  const AgentState kStates[AGENT_COUNT] = {AGENT_IDLE, AGENT_THINKING,
+                                           AGENT_INPUT, AGENT_ERROR, AGENT_DONE};
+  for (uint8_t id = 0; id < AGENT_COUNT; ++id) {
+    states.setAgentState(kStates[id], stateNow);
+    for (int k = 0; k < 18; ++k) {
+      stateNow += 33;
+      states.update(0.033f, stateNow);
+    }
+    for (int k = 0; k < 20 && states.blink() > 0.01f; ++k) {
+      stateNow += 33;
+      states.update(0.033f, stateNow);
+    }
+    uint8_t frame[SCREEN_W * SCREEN_H / 8u];
+    renderFrame(states, frame);
+    snprintf(path, sizeof(path), "%s/state_%u.bin", outDir, id);
+    writeFrame(path, frame);
+    printf("state %-9s frame %u\n", agentStateName(kStates[id]), id);
+    if (id == 3) {  // The error state also flips to the glitched face.
+      for (int k = 0; k < 60; ++k) {
+        stateNow += 33;
+        states.update(0.033f, stateNow);
+      }
+      renderFrame(states, frame);
+      snprintf(path, sizeof(path), "%s/state_5.bin", outDir);
+      writeFrame(path, frame);
+      printf("state error-glitch frame 5\n");
+    }
+  }
+
+  // 7. Palette strip: the same face in all five palettes.
   for (uint8_t id = 0; id < PAL_COUNT; ++id) {
     Settings ps = demo.settings();
     ps.paletteId = (PaletteId)id;

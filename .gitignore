@@ -1,0 +1,8 @@
+.DS_Store
+.cloud-attachments/
+.freebuff/
+.agents/
+__pycache__/
+*.bak
+*.lock
+.~*

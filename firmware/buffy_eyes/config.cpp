@@ -22,16 +22,16 @@ bool sameWord(const char *a, const char *b) {
 Palette paletteFor(PaletteId id) {
   switch (id) {
     case PAL_SOFT:
-      return {INK_MIST, 255, false, false};
+      return {INK_MIST, false, false};
     case PAL_GHOST:
-      return {INK_OUTLINE, 255, false, false};
+      return {INK_OUTLINE, false, false};
     case PAL_INVERT:
-      return {INK_SOLID, 255, true, false};
+      return {INK_SOLID, true, false};
     case PAL_SCAN:
-      return {INK_SOLID, 255, false, true};
+      return {INK_SOLID, false, true};
     case PAL_BOLD:
     default:
-      return {INK_SOLID, 255, false, false};
+      return {INK_SOLID, false, false};
   }
 }
 
