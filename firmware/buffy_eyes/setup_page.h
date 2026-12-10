@@ -86,10 +86,8 @@ button.link:hover{color:var(--green-hi)}
 .steps li::marker{color:var(--green-text);font-weight:600}
 .steps b{font-weight:600}
 .note code,.hint code,li>code{font:12px var(--mono);color:#d7dcd4;background:#101310;border:1px solid var(--line);border-radius:6px;padding:1px 5px}
-.cmd{position:relative;margin:10px 0;background:var(--sunken);border:1px solid var(--line);border-radius:12px;padding:13px;overflow:hidden}
-.cmd code{display:block;white-space:pre-wrap;overflow-wrap:break-word;color:#d7dcd4;font:11px/1.6 var(--mono);padding-right:52px}
-.copy{position:absolute;top:8px;right:8px;background:#191d19;border:1px solid var(--line-hi);border-radius:8px;color:var(--dim);font:10px var(--mono);padding:5px 8px;cursor:pointer}
-.copy:hover{color:var(--ink)}
+.cmd{margin:10px 0;background:var(--sunken);border:1px solid var(--line);border-radius:12px;padding:13px;overflow:hidden}
+.cmd code{display:block;white-space:pre-wrap;overflow-wrap:break-word;color:#d7dcd4;font:11px/1.6 var(--mono);-webkit-user-select:all;user-select:all}
 .trouble{margin:22px 0 0;border-top:1px solid var(--line);padding-top:16px}
 .trouble summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--dim);list-style:none;display:flex;align-items:center;gap:8px}
 .trouble summary::-webkit-details-marker{display:none}
@@ -179,7 +177,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;margin-top:26px;line-
   <ol class="steps">
     <li><b>Open Terminal.</b> Press <b>Cmd + Space</b>, type <b>Terminal</b>, and press Enter.</li>
     <li><b>Run the installer.</b> Paste this line and press Enter. It downloads the bridge from GitHub, starts it at login, and prints the hook command:
-      <div class="cmd"><code id="cmdInstall">curl -fsSL https://raw.githubusercontent.com/AlexJRoper/Mini-Buffy-/main/firmware/bridge/install.sh | bash</code><button type="button" class="copy" data-copy="cmdInstall">Copy</button></div>
+      <div class="cmd"><code id="cmdInstall">curl -fsSL https://raw.githubusercontent.com/AlexJRoper/Mini-Buffy-/main/firmware/bridge/install.sh | bash</code></div>
     </li>
     <li><b>Open the dashboard.</b> Go to <code>http://127.0.0.1:8791</code> on the Mac. You should see the bridge running. If the page does not open, read the log at <code>~/Library/Logs/buffy-bridge.log</code>.</li>
     <li><b>Plug Mini Buffy in.</b> Use a USB data cable. The dashboard shows the board and its IP. The OLED face starts moving.</li>
@@ -192,7 +190,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;margin-top:26px;line-
   <ol class="steps">
     <li><b>Open the hook settings.</b> In Freebuff, open <b>Settings &rarr; Hooks</b>.</li>
     <li><b>Add the command to PreToolUse.</b> Paste this into the PreToolUse hook:
-      <div class="cmd"><code id="cmdHook">curl -s -m 2 -o /dev/null -X POST http://127.0.0.1:8791/hook -H 'Content-Type: application/json' --data-binary @-</code><button type="button" class="copy" data-copy="cmdHook">Copy</button></div>
+      <div class="cmd"><code id="cmdHook">curl -s -m 2 -o /dev/null -X POST http://127.0.0.1:8791/hook -H 'Content-Type: application/json' --data-binary @-</code></div>
     </li>
     <li><b>Add it to PostToolUse too.</b> Use the same command. Save both.</li>
     <li><b>Test it.</b> Ask Freebuff to run a small command. Mini Buffy's face turns to thinking, then done after 10 seconds of quiet.</li>
@@ -306,48 +304,6 @@ $('wifiForm').addEventListener('submit', () => {
   save.disabled = true;
   save.textContent = 'Saving \u2014 Mini Buffy will restart...';
 });
-function legacyCopy(text) {
-  const area = document.createElement('textarea');
-  area.value = text;
-  area.contentEditable = 'true';
-  area.readOnly = false;
-  area.style.position = 'fixed';
-  area.style.top = '0';
-  area.style.left = '0';
-  area.style.opacity = '0';
-  document.body.appendChild(area);
-  const range = document.createRange();
-  range.selectNodeContents(area);
-  const selection = window.getSelection();
-  selection.removeAllRanges();
-  selection.addRange(range);
-  area.setSelectionRange(0, 999999);
-  let ok = false;
-  try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
-  document.body.removeChild(area);
-  return ok;
-}
-for (const button of document.querySelectorAll('.copy')) {
-  button.addEventListener('click', async () => {
-    const code = document.getElementById(button.dataset.copy);
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(code.textContent);
-      } else if (!legacyCopy(code.textContent)) {
-        throw new Error('copy is not allowed');
-      }
-      button.textContent = 'Copied';
-    } catch (error) {
-      const range = document.createRange();
-      range.selectNode(code);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      button.textContent = 'Select';
-    }
-    setTimeout(() => { button.textContent = 'Copy'; }, 1600);
-  });
-}
 status();
 scan();
 setInterval(status, 5000);

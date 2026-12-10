@@ -81,7 +81,6 @@ body = body | mat("buffy_green", color=(0.60, 0.80, 0.62), roughness=0.45)
 body = body | cut(box(200, 200, 40, at=(0, 0, -20)))
 
 # ---- screen: front cuts (normal +Y, sketch y = -z) ----
-win = {"origin": [0, face_y - 1.5, 0], "x_dir": [1, 0, 0], "y_dir": [0, 0, -1]}
 body = body | cut(box(win_w, 3.9, win_h, at=(0, face_y - 1.5 + 1.95, glass_zc)))
 body = body | cut(box(recess_w, 2.1, recess_h, at=(0, face_y + 2.25, glass_zc)))
 
