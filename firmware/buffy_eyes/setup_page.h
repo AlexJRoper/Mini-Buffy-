@@ -42,7 +42,7 @@ h1 em{font-style:normal;color:var(--green-hi)}
 .roadmap a{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:#c7ccc4;font-size:13px;text-decoration:none}
 .roadmap a:hover{border-color:var(--green);color:var(--ink);text-decoration:none}
 .roadmap b{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:rgba(109,163,77,.18);color:var(--green-text);font-size:11px;font-weight:600}
-.mascot{position:relative;width:150px;height:120px;margin:8px auto -12px;z-index:0}
+.mascot{position:relative;width:190px;height:152px;margin:6px auto 18px;z-index:0}
 .mascot svg{display:block;width:100%;height:100%;overflow:visible;animation:bob 5s ease-in-out infinite;transform-origin:50% 100%}
 .pupil{transform-box:fill-box;transform-origin:center;animation:look 5.5s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-1.4deg)}50%{transform:translateY(-6px) rotate(1.4deg)}}
@@ -101,7 +101,8 @@ button.link:hover{color:var(--green-hi)}
 a{color:var(--green-text);text-decoration:none}
 a:hover{text-decoration:underline}
 footer{color:var(--faint);font-size:12px;text-align:center;margin-top:26px;line-height:1.6}
-@media(min-width:640px){.wrap{padding:34px 22px 60px}.card{padding:26px}h1{font-size:60px}.cmd code{font-size:12px}}
+@media(min-width:640px){.wrap{padding:34px 22px 60px}.card{padding:26px}h1{font-size:60px}.cmd code{font-size:12px}.mascot{width:150px;height:120px;margin:8px auto 16px}}
+@media(max-width:400px){.cta{padding:8px 11px;font-size:13px}.word{font-size:17px;white-space:nowrap}.sub{display:none}.roadmap a{padding:6px 10px;font-size:12px}}
 </style>
 </head>
 <body>
