@@ -122,18 +122,18 @@ footer{color:var(--faint);font-size:12px;text-align:center;margin-top:26px;line-
 </nav>
 <div class="mascot" role="img" aria-label="Mini Buffy">
 <svg viewBox="0 0 300 240">
-  <defs><clipPath id="headClip"><rect x="20" y="0" width="260" height="230" rx="44"/></clipPath><clipPath id="eyeL"><ellipse cx="105" cy="128" rx="27" ry="30"/></clipPath><clipPath id="eyeR"><ellipse cx="195" cy="128" rx="27" ry="30"/></clipPath></defs>
+  <defs><clipPath id="headClip"><rect x="20" y="0" width="260" height="230" rx="44"/></clipPath><clipPath id="eyeL"><ellipse cx="95" cy="128" rx="29" ry="33"/></clipPath><clipPath id="eyeR"><ellipse cx="195" cy="128" rx="29" ry="33"/></clipPath></defs>
   <rect x="20" y="0" width="260" height="230" rx="44" fill="#7cb35c"/>
-  <g clip-path="url(#headClip)"><path d="M20 46 Q150 32 280 46 L280 80 Q150 66 20 80 Z" fill="#204f00"/></g>
+  <g clip-path="url(#headClip)"><path d="M20 38 Q150 24 280 38 L280 78 Q150 64 20 78 Z" fill="#204f00"/></g>
   <g>
-    <ellipse cx="105" cy="128" rx="27" ry="30" fill="#fff"/>
-    <g clip-path="url(#eyeL)"><g class="pupil"><ellipse cx="105" cy="130" rx="19" ry="22" fill="#232b26"/><circle cx="98" cy="121" r="7" fill="#fff"/></g></g>
+    <ellipse cx="95" cy="128" rx="29" ry="33" fill="#fff"/>
+    <g clip-path="url(#eyeL)"><g class="pupil"><ellipse cx="95" cy="130" rx="19" ry="22" fill="#232b26"/><circle cx="88" cy="121" r="7" fill="#fff"/></g></g>
   </g>
   <g>
-    <ellipse cx="195" cy="128" rx="27" ry="30" fill="#fff"/>
+    <ellipse cx="195" cy="128" rx="29" ry="33" fill="#fff"/>
     <g clip-path="url(#eyeR)"><g class="pupil"><ellipse cx="195" cy="130" rx="19" ry="22" fill="#232b26"/><circle cx="188" cy="121" r="7" fill="#fff"/></g></g>
   </g>
-  <path d="M132 186 q9 -11 18 0 q9 -11 18 0" fill="none" stroke="#204f00" stroke-width="5" stroke-linecap="round"/>
+  <path d="M129 186 q10.5 -11 21 0 q10.5 -11 21 0" fill="none" stroke="#204f00" stroke-width="5" stroke-linecap="round"/>
   <circle cx="8" cy="190" r="30" fill="#204f00"/>
   <circle cx="292" cy="190" r="30" fill="#204f00"/>
 </svg>
@@ -172,6 +172,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;margin-top:26px;line-
       <li>A Mac with Freebuff open</li>
       <li>A USB data cable, not a charge-only cable</li>
       <li>Internet, to download the bridge from GitHub</li>
+      <li>Python 3.9 or newer. macOS has it; the installer says if it is missing.</li>
     </ul>
   </div>
   <ol class="steps">
