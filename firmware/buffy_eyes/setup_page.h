@@ -29,10 +29,8 @@ body{margin:0;background:radial-gradient(105% 42% at 50% -6%,rgba(109,163,77,.13
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:2px 0 34px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.mark{position:relative;width:32px;height:32px;flex:none;overflow:hidden;border-radius:10px;background:linear-gradient(180deg,#7ab95a,#6da34d);box-shadow:inset 0 0 0 1px #56823c;display:inline-flex;align-items:center;justify-content:center;gap:5px}
-.mark::before{content:"";position:absolute;left:0;right:0;top:6px;height:4px;background:var(--cream);opacity:.9}
-.mark i{position:relative;display:block;width:9px;height:9px;border-radius:50%;background:var(--cream);margin-top:7px}
-.mark i::after{content:"";position:absolute;inset:2px;border-radius:50%;background:#13200e}
+.mark{width:32px;height:32px;flex:none;display:block}
+.mark svg{display:block;width:100%;height:100%}
 .word{font-size:19px;font-weight:600;letter-spacing:-.01em}
 .sub{font-size:12px;color:var(--dim)}
 .cta{flex:none;background:var(--green);color:#08130a;border:1px solid #56823c;border-radius:12px;padding:9px 14px;font:600 14px var(--font);text-decoration:none;white-space:nowrap}
@@ -44,15 +42,12 @@ h1 em{font-style:normal;color:var(--green-hi)}
 .roadmap a{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:#c7ccc4;font-size:13px;text-decoration:none}
 .roadmap a:hover{border-color:var(--green);color:var(--ink);text-decoration:none}
 .roadmap b{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:rgba(109,163,77,.18);color:var(--green-text);font-size:11px;font-weight:600}
-.mascot{position:relative;width:92px;height:84px;margin:4px auto -28px;border-radius:24px;background:linear-gradient(180deg,#7ab95a,#6da34d);box-shadow:inset 0 0 0 1px #56823c;display:flex;align-items:flex-end;justify-content:center;gap:16px;padding-bottom:32px}
-.mascot::before{content:"";position:absolute;left:0;right:0;top:14px;height:8px;background:var(--cream);opacity:.9}
-.mascot i{width:20px;height:20px;border-radius:50%;background:var(--cream);position:relative;display:block;overflow:hidden;animation:blink 6.5s infinite}
-.mascot i::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#13200e;animation:look 7s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-4px) rotate(1.2deg)}}
-@keyframes blink{0%,91%,100%{transform:scaleY(1)}94%,96%{transform:scaleY(.12)}}
-@keyframes look{0%,100%{transform:translate(0,0)}16%{transform:translate(-3px,0)}32%{transform:translate(3px,-1px)}48%{transform:translate(2px,1px)}64%{transform:translate(-2px,-1px)}80%{transform:translate(0,1px)}}
-.mascot{animation:bob 6s ease-in-out infinite;transform-origin:50% 100%}
-@media(prefers-reduced-motion:reduce){.mascot,.mascot i,.mascot i::after{animation:none}}
+.mascot{position:relative;width:150px;height:120px;margin:8px auto -12px;z-index:0}
+.mascot svg{display:block;width:100%;height:100%;overflow:visible;animation:bob 5s ease-in-out infinite;transform-origin:50% 100%}
+.pupil{transform-box:fill-box;transform-origin:center;animation:look 5.5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.4deg)}50%{transform:translateY(-6px) rotate(1.4deg)}}
+@keyframes look{0%,100%{transform:translate(0,0)}16%{transform:translate(-8px,0)}32%{transform:translate(8px,-2px)}48%{transform:translate(5px,2px)}64%{transform:translate(-5px,-2px)}80%{transform:translate(0,2px)}}
+@media(prefers-reduced-motion:reduce){.mascot svg,.pupil{animation:none}}
 .card{position:relative;z-index:1;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px 20px;margin-bottom:16px}
 .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .card-top h2{margin:0}
@@ -113,7 +108,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;margin-top:26px;line-
 <div class="wrap">
 <header class="top">
   <div class="brand">
-    <span class="mark" aria-hidden="true"><i></i><i></i></span>
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="8" fill="#7cb35c"/><rect x="1" y="10" width="30" height="4" fill="#204f00"/><ellipse cx="11" cy="19" rx="4" ry="4.6" fill="#fff"/><ellipse cx="21" cy="19" rx="4" ry="4.6" fill="#fff"/><circle cx="11" cy="19.5" r="2.1" fill="#232b26"/><circle cx="21" cy="19.5" r="2.1" fill="#232b26"/></svg></span>
     <span class="word">Mini Buffy</span><span class="sub">setup</span>
   </div>
   <a class="cta" href="#bridge">Bridge setup</a>
@@ -125,7 +120,24 @@ footer{color:var(--faint);font-size:12px;text-align:center;margin-top:26px;line-
   <a href="#bridge"><b>2</b>Bridge</a>
   <a href="#hooks"><b>3</b>Hooks</a>
 </nav>
-<div class="mascot" aria-hidden="true"><i></i><i></i></div>
+<div class="mascot" role="img" aria-label="Mini Buffy">
+<svg viewBox="0 0 300 240">
+  <defs><clipPath id="headClip"><rect x="30" y="0" width="240" height="240" rx="56"/></clipPath><clipPath id="eyeL"><ellipse cx="105" cy="128" rx="27" ry="30"/></clipPath><clipPath id="eyeR"><ellipse cx="195" cy="128" rx="27" ry="30"/></clipPath></defs>
+  <rect x="30" y="0" width="240" height="240" rx="56" fill="#7cb35c"/>
+  <g clip-path="url(#headClip)"><path d="M30 46 Q150 32 270 46 L270 80 Q150 66 30 80 Z" fill="#204f00"/></g>
+  <g>
+    <ellipse cx="105" cy="128" rx="27" ry="30" fill="#fff"/>
+    <g clip-path="url(#eyeL)"><g class="pupil"><ellipse cx="105" cy="130" rx="19" ry="22" fill="#232b26"/><circle cx="98" cy="121" r="7" fill="#fff"/></g></g>
+  </g>
+  <g>
+    <ellipse cx="195" cy="128" rx="27" ry="30" fill="#fff"/>
+    <g clip-path="url(#eyeR)"><g class="pupil"><ellipse cx="195" cy="130" rx="19" ry="22" fill="#232b26"/><circle cx="188" cy="121" r="7" fill="#fff"/></g></g>
+  </g>
+  <path d="M132 186 q9 -11 18 0 q9 -11 18 0" fill="none" stroke="#204f00" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="18" cy="190" r="30" fill="#204f00"/>
+  <circle cx="282" cy="190" r="30" fill="#204f00"/>
+</svg>
+</div>
 <section class="card" id="wifi">
   <div class="card-top">
     <div>
@@ -320,8 +332,8 @@ setInterval(status, 5000);
 
 static const char SAVE_OK_PAGE[] PROGMEM = R"HTML(<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mini Buffy saved</title>
-<style>body{margin:0;background:radial-gradient(105% 42% at 50% -6%,rgba(109,163,77,.13),transparent 62%),#000;color:#ebecea;font:16px/1.55 "Google Sans Flex","Google Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}main{max-width:560px;margin:0 auto;padding:52px 20px}.mark{position:relative;width:36px;height:36px;overflow:hidden;border-radius:11px;background:linear-gradient(180deg,#7ab95a,#6da34d);box-shadow:inset 0 0 0 1px #56823c;display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:24px}.mark::before{content:"";position:absolute;left:0;right:0;top:7px;height:4px;background:#eaf6e5;opacity:.9}.mark i{position:relative;width:10px;height:10px;border-radius:50%;background:#eaf6e5;margin-top:8px;display:block}.mark i::after{content:"";position:absolute;inset:2px;border-radius:50%;background:#13200e}h1{font-size:34px;font-weight:500;letter-spacing:-.025em;margin:0 0 12px}p{color:#a0a59e;margin:0 0 12px}a{color:#a7cf8b;font-weight:600}</style></head>
-<body><main><div class="mark" aria-hidden="true"><i></i><i></i></div><h1>Saved.</h1>
+<style>body{margin:0;background:radial-gradient(105% 42% at 50% -6%,rgba(109,163,77,.13),transparent 62%),#000;color:#ebecea;font:16px/1.55 "Google Sans Flex","Google Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}main{max-width:560px;margin:0 auto;padding:52px 20px}.mark{width:36px;height:36px;display:block;margin-bottom:24px}.mark svg{display:block;width:100%;height:100%}h1{font-size:34px;font-weight:500;letter-spacing:-.025em;margin:0 0 12px}p{color:#a0a59e;margin:0 0 12px}a{color:#a7cf8b;font-weight:600}</style></head>
+<body><main><div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="8" fill="#7cb35c"/><rect x="1" y="10" width="30" height="4" fill="#204f00"/><ellipse cx="11" cy="19" rx="4" ry="4.6" fill="#fff"/><ellipse cx="21" cy="19" rx="4" ry="4.6" fill="#fff"/><circle cx="11" cy="19.5" r="2.1" fill="#232b26"/><circle cx="21" cy="19.5" r="2.1" fill="#232b26"/></svg></div><h1>Saved.</h1>
 <p>Mini Buffy is restarting and will join your WiFi. The setup hotspot will turn off.</p>
 <p>If the hotspot comes back, the WiFi password was wrong. Join it again and retry.</p>
 </main></body></html>
@@ -329,8 +341,8 @@ static const char SAVE_OK_PAGE[] PROGMEM = R"HTML(<!doctype html>
 
 static const char SAVE_ERROR_PAGE[] PROGMEM = R"HTML(<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mini Buffy could not save</title>
-<style>body{margin:0;background:radial-gradient(105% 42% at 50% -6%,rgba(109,163,77,.13),transparent 62%),#000;color:#ebecea;font:16px/1.55 "Google Sans Flex","Google Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}main{max-width:560px;margin:0 auto;padding:52px 20px}.mark{position:relative;width:36px;height:36px;overflow:hidden;border-radius:11px;background:linear-gradient(180deg,#7ab95a,#6da34d);box-shadow:inset 0 0 0 1px #56823c;display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:24px}.mark::before{content:"";position:absolute;left:0;right:0;top:7px;height:4px;background:#eaf6e5;opacity:.9}.mark i{position:relative;width:10px;height:10px;border-radius:50%;background:#eaf6e5;margin-top:8px;display:block}.mark i::after{content:"";position:absolute;inset:2px;border-radius:50%;background:#13200e}h1{font-size:34px;font-weight:500;letter-spacing:-.025em;margin:0 0 12px}p{color:#a0a59e;margin:0 0 12px}a{color:#a7cf8b;font-weight:600}</style></head>
-<body><main><div class="mark" aria-hidden="true"><i></i><i></i></div><h1>Could not save.</h1>
+<style>body{margin:0;background:radial-gradient(105% 42% at 50% -6%,rgba(109,163,77,.13),transparent 62%),#000;color:#ebecea;font:16px/1.55 "Google Sans Flex","Google Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}main{max-width:560px;margin:0 auto;padding:52px 20px}.mark{width:36px;height:36px;display:block;margin-bottom:24px}.mark svg{display:block;width:100%;height:100%}h1{font-size:34px;font-weight:500;letter-spacing:-.025em;margin:0 0 12px}p{color:#a0a59e;margin:0 0 12px}a{color:#a7cf8b;font-weight:600}</style></head>
+<body><main><div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="8" fill="#7cb35c"/><rect x="1" y="10" width="30" height="4" fill="#204f00"/><ellipse cx="11" cy="19" rx="4" ry="4.6" fill="#fff"/><ellipse cx="21" cy="19" rx="4" ry="4.6" fill="#fff"/><circle cx="11" cy="19.5" r="2.1" fill="#232b26"/><circle cx="21" cy="19.5" r="2.1" fill="#232b26"/></svg></div><h1>Could not save.</h1>
 <p>Check the network name and password. A normal WiFi password has 8 or more characters. An open network has no password.</p>
 <p><a href="/setup">Try again</a></p>
 </main></body></html>
@@ -338,8 +350,8 @@ static const char SAVE_ERROR_PAGE[] PROGMEM = R"HTML(<!doctype html>
 
 static const char SAVE_NOT_SETUP_PAGE[] PROGMEM = R"HTML(<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Join the setup hotspot</title>
-<style>body{margin:0;background:radial-gradient(105% 42% at 50% -6%,rgba(109,163,77,.13),transparent 62%),#000;color:#ebecea;font:16px/1.55 "Google Sans Flex","Google Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}main{max-width:560px;margin:0 auto;padding:52px 20px}.mark{position:relative;width:36px;height:36px;overflow:hidden;border-radius:11px;background:linear-gradient(180deg,#7ab95a,#6da34d);box-shadow:inset 0 0 0 1px #56823c;display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:24px}.mark::before{content:"";position:absolute;left:0;right:0;top:7px;height:4px;background:#eaf6e5;opacity:.9}.mark i{position:relative;width:10px;height:10px;border-radius:50%;background:#eaf6e5;margin-top:8px;display:block}.mark i::after{content:"";position:absolute;inset:2px;border-radius:50%;background:#13200e}h1{font-size:34px;font-weight:500;letter-spacing:-.025em;margin:0 0 12px}p{color:#a0a59e;margin:0 0 12px}a{color:#a7cf8b;font-weight:600}code{color:#d7dcd4;font-family:ui-monospace,Menlo,monospace}</style></head>
-<body><main><div class="mark" aria-hidden="true"><i></i><i></i></div><h1>Join the setup hotspot.</h1>
+<style>body{margin:0;background:radial-gradient(105% 42% at 50% -6%,rgba(109,163,77,.13),transparent 62%),#000;color:#ebecea;font:16px/1.55 "Google Sans Flex","Google Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}main{max-width:560px;margin:0 auto;padding:52px 20px}.mark{width:36px;height:36px;display:block;margin-bottom:24px}.mark svg{display:block;width:100%;height:100%}h1{font-size:34px;font-weight:500;letter-spacing:-.025em;margin:0 0 12px}p{color:#a0a59e;margin:0 0 12px}a{color:#a7cf8b;font-weight:600}code{color:#d7dcd4;font-family:ui-monospace,Menlo,monospace}</style></head>
+<body><main><div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="8" fill="#7cb35c"/><rect x="1" y="10" width="30" height="4" fill="#204f00"/><ellipse cx="11" cy="19" rx="4" ry="4.6" fill="#fff"/><ellipse cx="21" cy="19" rx="4" ry="4.6" fill="#fff"/><circle cx="11" cy="19.5" r="2.1" fill="#232b26"/><circle cx="21" cy="19.5" r="2.1" fill="#232b26"/></svg></div><h1>Join the setup hotspot.</h1>
 <p>To change WiFi, join <b>Buffy-Setup</b> and open this page there. The password is on the screen.</p>
 <p>On the board's serial console, type <code>setup</code> to start the hotspot.</p>
 <p><a href="/setup">Back</a></p>

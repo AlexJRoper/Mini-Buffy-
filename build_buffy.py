@@ -6,12 +6,12 @@ add = lambda c, p: cmds.append({"command": c, "params": p})
 # ---------------------------------------------------------------------------
 # Proportions measured from the two references (H = 87 mm):
 #   width / height        0.70   (ref 1: 0.71, ref 2: 0.69)
-#   head share of height  0.59   (ref 2: 0.55)
-#   band top              8 %    from the top, 9.8 mm thick (ref 2: 11 %)
+#   head share of height  0.56   (ref 2: 0.55)
+#   band bottom           10 %   from the top, 8.8 mm thick (ref 2: 11 %)
 #   eye centre            65 %   from the bottom (ref 1: 72 %, ref 2: 65 %)
-#   mouth centre          50 %   from the bottom (ref 2: 53 %)
+#   mouth centre          52 %   from the bottom (ref 2: 53 %)
 #   hand diameter         15 %   of height (ref 1: 16 %, ref 2: 16 %)
-#   foot width            17 %   of height (ref 2: 19 %)
+#   foot width            18 %   of height (ref 2: 19 %)
 # ---------------------------------------------------------------------------
 P = [
     ("head_w", "61 mm", "head width"),
