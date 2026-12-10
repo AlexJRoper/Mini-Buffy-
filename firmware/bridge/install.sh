@@ -1,6 +1,7 @@
 #!/bin/bash
 # Install the Buffy USB bridge on this Mac.
-# Run from the Buffy folder: ./firmware/bridge/install.sh
+# Run it from the project folder:   ./firmware/bridge/install.sh
+# Or straight from GitHub:          curl -fsSL <raw install.sh> | bash
 # It copies the bridge, starts it at login, and checks that it answers.
 
 set -euo pipefail
@@ -15,11 +16,33 @@ if [[ -z "${HOME:-}" ]]; then
   exit 1
 fi
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-SOURCE="$SCRIPT_DIR/buffy_bridge.py"
+RAW_BASE="https://raw.githubusercontent.com/AlexJRoper/Mini-Buffy-/main/firmware/bridge"
+
+# When the script comes from a pipe, BASH_SOURCE is empty and there is no
+# folder to read the bridge from. Download it from GitHub in that case.
+SCRIPT_DIR=""
+if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
+  SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+fi
+SOURCE="${SCRIPT_DIR:+$SCRIPT_DIR/}buffy_bridge.py"
+
+TMP_DIR=""
+cleanup() {
+  if [[ -n "$TMP_DIR" ]]; then
+    rm -rf "$TMP_DIR"
+  fi
+}
+trap cleanup EXIT
+
 if [[ ! -f "$SOURCE" ]]; then
-  echo "buffy_bridge.py is missing next to install.sh."
-  exit 1
+  echo "Downloading the bridge from GitHub..."
+  TMP_DIR="$(mktemp -d)"
+  if ! curl -fsSL "$RAW_BASE/buffy_bridge.py" -o "$TMP_DIR/buffy_bridge.py"; then
+    echo "Could not download buffy_bridge.py from GitHub."
+    echo "Check the internet connection, then run the line again."
+    exit 1
+  fi
+  SOURCE="$TMP_DIR/buffy_bridge.py"
 fi
 
 find_python() {

@@ -261,13 +261,14 @@ state label matches the face.
 The bridge runs on the Mac where Freebuff runs. The installer is macOS only;
 the board's setup page works on any phone.
 
-1. Open Terminal in the Buffy project folder, or `cd` to it.
+1. Open Terminal.
 2. Run:
 
-       ./firmware/bridge/install.sh
+       curl -fsSL https://raw.githubusercontent.com/AlexJRoper/Mini-Buffy-/main/firmware/bridge/install.sh | bash
 
-   The script copies the bridge, writes the login service, starts it, and prints
-   the hook command.
+   The script downloads the bridge from GitHub, writes the login service,
+   starts it, and prints the hook command. From a local clone you can also run
+   `./firmware/bridge/install.sh`.
 3. In Freebuff, open **Settings > Hooks**. Add this command to **PreToolUse**
    and **PostToolUse**:
 

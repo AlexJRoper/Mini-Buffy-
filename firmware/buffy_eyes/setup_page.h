@@ -122,9 +122,9 @@ footer{color:var(--faint);font-size:12px;text-align:center;margin-top:26px;line-
 </nav>
 <div class="mascot" role="img" aria-label="Mini Buffy">
 <svg viewBox="0 0 300 240">
-  <defs><clipPath id="headClip"><rect x="30" y="0" width="240" height="240" rx="56"/></clipPath><clipPath id="eyeL"><ellipse cx="105" cy="128" rx="27" ry="30"/></clipPath><clipPath id="eyeR"><ellipse cx="195" cy="128" rx="27" ry="30"/></clipPath></defs>
-  <rect x="30" y="0" width="240" height="240" rx="56" fill="#7cb35c"/>
-  <g clip-path="url(#headClip)"><path d="M30 46 Q150 32 270 46 L270 80 Q150 66 30 80 Z" fill="#204f00"/></g>
+  <defs><clipPath id="headClip"><rect x="20" y="0" width="260" height="230" rx="44"/></clipPath><clipPath id="eyeL"><ellipse cx="105" cy="128" rx="27" ry="30"/></clipPath><clipPath id="eyeR"><ellipse cx="195" cy="128" rx="27" ry="30"/></clipPath></defs>
+  <rect x="20" y="0" width="260" height="230" rx="44" fill="#7cb35c"/>
+  <g clip-path="url(#headClip)"><path d="M20 46 Q150 32 280 46 L280 80 Q150 66 20 80 Z" fill="#204f00"/></g>
   <g>
     <ellipse cx="105" cy="128" rx="27" ry="30" fill="#fff"/>
     <g clip-path="url(#eyeL)"><g class="pupil"><ellipse cx="105" cy="130" rx="19" ry="22" fill="#232b26"/><circle cx="98" cy="121" r="7" fill="#fff"/></g></g>
@@ -134,8 +134,8 @@ footer{color:var(--faint);font-size:12px;text-align:center;margin-top:26px;line-
     <g clip-path="url(#eyeR)"><g class="pupil"><ellipse cx="195" cy="130" rx="19" ry="22" fill="#232b26"/><circle cx="188" cy="121" r="7" fill="#fff"/></g></g>
   </g>
   <path d="M132 186 q9 -11 18 0 q9 -11 18 0" fill="none" stroke="#204f00" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="18" cy="190" r="30" fill="#204f00"/>
-  <circle cx="282" cy="190" r="30" fill="#204f00"/>
+  <circle cx="8" cy="190" r="30" fill="#204f00"/>
+  <circle cx="292" cy="190" r="30" fill="#204f00"/>
 </svg>
 </div>
 <section class="card" id="wifi">
@@ -171,14 +171,13 @@ footer{color:var(--faint);font-size:12px;text-align:center;margin-top:26px;line-
     <ul>
       <li>A Mac with Freebuff open</li>
       <li>A USB data cable, not a charge-only cable</li>
-      <li>Mini Buffy and the project folder on that Mac</li>
+      <li>Internet, to download the bridge from GitHub</li>
     </ul>
   </div>
   <ol class="steps">
-    <li><b>Open Terminal in the project folder.</b> In Finder, right-click the Mini Buffy folder and choose <b>New Terminal at Folder</b>. Or open Terminal, type <code>cd </code>, drag the folder into the window, and press Enter.</li>
-    <li><b>Run the installer.</b> Paste this line and press Enter. It copies the bridge, starts it at login, and prints the hook command:
-      <div class="cmd"><code id="cmdInstall">cd /path/to/buffy
-./firmware/bridge/install.sh</code><button type="button" class="copy" data-copy="cmdInstall">Copy</button></div>
+    <li><b>Open Terminal.</b> Press <b>Cmd + Space</b>, type <b>Terminal</b>, and press Enter.</li>
+    <li><b>Run the installer.</b> Paste this line and press Enter. It downloads the bridge from GitHub, starts it at login, and prints the hook command:
+      <div class="cmd"><code id="cmdInstall">curl -fsSL https://raw.githubusercontent.com/AlexJRoper/Mini-Buffy-/main/firmware/bridge/install.sh | bash</code><button type="button" class="copy" data-copy="cmdInstall">Copy</button></div>
     </li>
     <li><b>Open the dashboard.</b> Go to <code>http://127.0.0.1:8791</code> on the Mac. You should see the bridge running. If the page does not open, read the log at <code>~/Library/Logs/buffy-bridge.log</code>.</li>
     <li><b>Plug Mini Buffy in.</b> Use a USB data cable. The dashboard shows the board and its IP. The OLED face starts moving.</li>
