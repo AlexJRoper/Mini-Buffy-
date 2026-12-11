@@ -32,7 +32,8 @@ WIN_W, WIN_H = 24, 13.5
 REB_W, REB_H = 31.5, 31
 COVER_T, COVER_GAP = 2, 0.2
 COVER_Z0 = HEAD_Z + 4.8                                # 34.8
-CABLE_D, CABLE_Z = 15, CAV_Z                           # 3x the old 5 mm, in the panel
+CABLE_W, CABLE_H, CABLE_Z = 10, 5, CAV_Z              # slot in the panel
+CABLE_R = 1
 SCREEN_TILT = 0                                          # flat face
 SCREEN_Y = 1.45
 SCREEN_Z = 52.05
@@ -88,7 +89,8 @@ par("rebate_h", f"{REB_H} mm", "Cover rebate height")
 par("cover_t", f"{COVER_T} mm", "Cover thickness")
 par("cover_gap", f"{COVER_GAP} mm", "Cover clearance")
 par("panel_d", f"{PANEL_D} mm", "Cover panel depth")
-par("cable_d", f"{CABLE_D} mm", "Cable hole diameter")
+par("cable_w", f"{CABLE_W} mm", "Cable slot width")
+par("cable_h", f"{CABLE_H} mm", "Cable slot height")
 par("screen_tilt", f"{SCREEN_TILT} deg", "Screen tilt up")
 par("arm_d", f"{ARM_D} mm", "Arm diameter")
 par("arm_x", f"{ARM_X} mm", "Arm from the middle")
@@ -275,8 +277,14 @@ cmd("sketch.draw.dimensioned",
 cmd("sketch.finish")
 cmd("solid.extrude", distance="panel_d", operation="cut", name="Cover panel")
 
-cmd("solid.cylinder", diameter="cable_d", height="6", base=[0, 12.5, CABLE_Z],
-    axis=[0, 1, 0], operation="cut", name="Cable hole")
+cmd("sketch.create", plane="XZ", offset="12.5", name="CableSlot")
+cmd("sketch.draw.dimensioned",
+    command="sketch.rectangle.rounded",
+    params={"p0": [-CABLE_W / 2, -(CABLE_Z + CABLE_H / 2)],
+            "p1": [CABLE_W / 2, -(CABLE_Z - CABLE_H / 2)], "radius": f"{CABLE_R}"},
+    dimensions={"width": "cable_w", "height": "cable_h"})
+cmd("sketch.finish")
+cmd("solid.extrude", distance="6", operation="cut", name="Cable slot")
 
 # --------------------------------------------------------------------- colour
 cmd("appearance.assign", bodies=["Buffy"], color="#B7E7BC")

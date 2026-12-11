@@ -307,9 +307,17 @@
     {
       "command": "parameters.add",
       "params": {
-        "name": "cable_d",
-        "value": "15 mm",
-        "comment": "Cable hole diameter"
+        "name": "cable_w",
+        "value": "10 mm",
+        "comment": "Cable slot width"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "cable_h",
+        "value": "5 mm",
+        "comment": "Cable slot height"
       }
     },
     {
@@ -1280,22 +1288,44 @@
       }
     },
     {
-      "command": "solid.cylinder",
+      "command": "sketch.create",
       "params": {
-        "diameter": "cable_d",
-        "height": "6",
-        "base": [
-          0,
-          12.5,
-          50.1
-        ],
-        "axis": [
-          0,
-          1,
-          0
-        ],
+        "plane": "XZ",
+        "offset": "12.5",
+        "name": "CableSlot"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.rectangle.rounded",
+        "params": {
+          "p0": [
+            -5.0,
+            -52.6
+          ],
+          "p1": [
+            5.0,
+            -47.6
+          ],
+          "radius": "1"
+        },
+        "dimensions": {
+          "width": "cable_w",
+          "height": "cable_h"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "6",
         "operation": "cut",
-        "name": "Cable hole"
+        "name": "Cable slot"
       }
     },
     {

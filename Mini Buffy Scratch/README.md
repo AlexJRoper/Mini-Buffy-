@@ -14,7 +14,7 @@ The `*DONE.stl` files are older exports. Print `Buffy.stl` and `Cover.stl`.
 ## Model
 
 - `Buffy.sc` — the SolidCraft design. Open it in SolidCraft to edit.
-- `Buffy.json` — the generated build script (129 commands, named parameters).
+- `Buffy.json` — the generated build script (133 commands, named parameters).
 
 ## Drawing
 

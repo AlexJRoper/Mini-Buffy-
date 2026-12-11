@@ -23,7 +23,7 @@ DB_L, DB_W, DB_BAR, DB_Y, DB_Z = 77.0, 16.0, 4.0, -16.4, 24.0
 COVER_W, COVER_H, COVER_Z0 = 31.1, 30.6, 34.8
 CABLE_Z = 50.1
 PANEL_W, PANEL_H, PANEL_D, PANEL_Z = 20.0, 18.0, 0.5, 50.1
-CABLE_D = 15.0
+CABLE_W, CABLE_H, CABLE_R = 10.0, 5.0, 1.0
 MOUTH = [(-7, 37.8), (-3.64, 35.2), (0, 37.2), (3.64, 35.2), (7, 37.8),
          (7, 36.6), (3.64, 34.0), (0, 36.0), (-3.64, 34.0), (-7, 36.6)]
 TOTAL_H = 74.0
@@ -371,7 +371,7 @@ rect(bx(COVER_W / 2), bz(COVER_Z0 + COVER_H), COVER_W, COVER_H, 3.8, "#ffffff")
 
 rect(bx(14), bz(PANEL_Z + 13.8), 28, 27.6, 3.4, "#ffffff")
 rect(bx(10), bz(PANEL_Z + 9), PANEL_W, PANEL_H, 3, "#ffffff")
-circle(bx(0), bz(CABLE_Z), CABLE_D / 2, "#ffffff")
+rect(bx(CABLE_W / 2), bz(CABLE_Z + CABLE_H / 2), CABLE_W, CABLE_H, CABLE_R, "#ffffff")
 
 line(bx(0), bz(TOTAL_H) - 5, bx(0), bz(0) + 5, 0.16, GREY, "5 1.2 1 1.2")
 
@@ -385,8 +385,8 @@ dim_v(bz(COVER_Z0 + COVER_H), bz(COVER_Z0), bx(-COVER_W / 2) + 8, f"{COVER_H:g}"
 
 leader(212, bz(PANEL_Z - 9) + 3, bx(PANEL_W / 2) + 2, bz(PANEL_Z - 9) + 3,
        f"PANEL {PANEL_W:g}x{PANEL_H:g}, {PANEL_D:g} DEEP", size=2.3)
-leader(212, bz(CABLE_Z) + 9, bx(0) + CABLE_D / 2 + 1, bz(CABLE_Z) + 1,
-       f"CABLE &#216;{CABLE_D:g}", size=2.3)
+leader(212, bz(CABLE_Z) + 9, bx(0) + CABLE_W / 2 + 1, bz(CABLE_Z) + 1,
+       f"CABLE {CABLE_W:g}x{CABLE_H:g}", size=2.3)
 
 text(bx(HEAD_W / 2), bz(TOTAL_H) - 4, "BACK VIEW", 3.4, anchor="start", weight="bold")
 
@@ -454,10 +454,10 @@ NX, NY = 18, 263
 text(NX, NY, "NOTES", 3.0, anchor="start", weight="bold")
 notes = [
     "1. ALL DIMENSIONS IN MILLIMETRES. THIRD-ANGLE PROJECTION.",
-    "2. BUFFY 50.7 cm&#179;, COVER 2.7 cm&#179;. BOTH MESHES WATERTIGHT.",
+    "2. BUFFY 50.7 cm&#179;, COVER 3.2 cm&#179;. BOTH MESHES WATERTIGHT.",
     "3. PRINT UPRIGHT ON THE FEET, NO SUPPORTS, 0.4 mm NOZZLE.",
     "4. SCREEN FLAT IN ITS POCKET, CAVITY OPEN FROM THE BACK.",
-    "5. CABLE LEAVES THROUGH THE &#216;15 HOLE IN THE COVER.",
+    "5. CABLE LEAVES THROUGH THE 10x5 SLOT IN THE COVER.",
     "6. PRESS THE BAR INTO THE OPEN SLOTS IN THE HANDS.",
 ]
 for i, n in enumerate(notes):
