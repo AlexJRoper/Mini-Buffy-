@@ -1,0 +1,1338 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "head_w",
+        "value": "44 mm",
+        "comment": "Head width"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "head_d",
+        "value": "34 mm",
+        "comment": "Head depth"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "head_h",
+        "value": "44 mm",
+        "comment": "Head height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "head_z",
+        "value": "30 mm",
+        "comment": "Head bottom height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "head_r",
+        "value": "9 mm",
+        "comment": "Head corner radius"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "head_top_r",
+        "value": "6 mm",
+        "comment": "Head top fillet"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "head_bot_r",
+        "value": "2.5 mm",
+        "comment": "Head bottom fillet"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "body_w",
+        "value": "33 mm",
+        "comment": "Body width"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "body_d",
+        "value": "20 mm",
+        "comment": "Body depth"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "body_h",
+        "value": "22 mm",
+        "comment": "Body height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "body_z",
+        "value": "8 mm",
+        "comment": "Body bottom height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "body_r",
+        "value": "9 mm",
+        "comment": "Body corner radius"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "body_bot_r",
+        "value": "6 mm",
+        "comment": "Body bottom fillet"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "foot_w",
+        "value": "14 mm",
+        "comment": "Foot width"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "foot_d",
+        "value": "18 mm",
+        "comment": "Foot depth"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "foot_h",
+        "value": "8 mm",
+        "comment": "Foot height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "foot_x",
+        "value": "9 mm",
+        "comment": "Foot from the middle"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "foot_r",
+        "value": "4.0 mm",
+        "comment": "Foot corner radius"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "foot_bot_r",
+        "value": "0.8 mm",
+        "comment": "Foot bottom fillet"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "band_z",
+        "value": "62 mm",
+        "comment": "Band bottom height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "band_h",
+        "value": "5.5 mm",
+        "comment": "Band height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "band_proud",
+        "value": "0.8 mm",
+        "comment": "Band proud of the head"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "cavity_w",
+        "value": "29.5 mm",
+        "comment": "Screen cavity width"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "cavity_h",
+        "value": "29 mm",
+        "comment": "Screen cavity height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "cavity_z",
+        "value": "50.1 mm",
+        "comment": "Screen cavity centre height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "cavity_r",
+        "value": "1.5 mm",
+        "comment": "Screen cavity corner radius"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "pocket_w",
+        "value": "27.9 mm",
+        "comment": "Screen pocket width"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "pocket_h",
+        "value": "24.6 mm",
+        "comment": "Screen pocket height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "pocket_z",
+        "value": "52.0 mm",
+        "comment": "Screen pocket centre height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "pocket_d",
+        "value": "2.0 mm",
+        "comment": "Screen pocket depth"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "window_w",
+        "value": "24 mm",
+        "comment": "Window width"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "window_h",
+        "value": "13.5 mm",
+        "comment": "Window height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "window_z",
+        "value": "50.1 mm",
+        "comment": "Window centre height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "rebate_w",
+        "value": "31.5 mm",
+        "comment": "Cover rebate width"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "rebate_h",
+        "value": "31 mm",
+        "comment": "Cover rebate height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "cover_t",
+        "value": "2 mm",
+        "comment": "Cover thickness"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "cover_gap",
+        "value": "0.2 mm",
+        "comment": "Cover clearance"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "panel_d",
+        "value": "0.5 mm",
+        "comment": "Cover panel depth"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "cable_d",
+        "value": "5 mm",
+        "comment": "Cable hole diameter"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "screen_tilt",
+        "value": "0 deg",
+        "comment": "Screen tilt up"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "arm_d",
+        "value": "4.5 mm",
+        "comment": "Arm diameter"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "arm_x",
+        "value": "14.5 mm",
+        "comment": "Arm from the middle"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "arm_y",
+        "value": "-4 mm",
+        "comment": "Arm at the body"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "arm_z",
+        "value": "24 mm",
+        "comment": "Arm height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "hand_d",
+        "value": "10 mm",
+        "comment": "Hand diameter"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "hand_x",
+        "value": "18 mm",
+        "comment": "Hand from the middle"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "hand_y",
+        "value": "-16 mm",
+        "comment": "Hand depth"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "hand_z",
+        "value": "24 mm",
+        "comment": "Hand height"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "bar_y",
+        "value": "-16.4 mm",
+        "comment": "Bar depth"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "bar_z",
+        "value": "24 mm",
+        "comment": "Bar height"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "offset": "0",
+        "name": "Footleft"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.rectangle.rounded",
+        "params": {
+          "p0": [
+            -16.0,
+            -9.0
+          ],
+          "p1": [
+            -2.0,
+            9.0
+          ],
+          "radius": "foot_r"
+        },
+        "dimensions": {
+          "width": "foot_w",
+          "height": "foot_d"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "foot_h",
+        "operation": "new",
+        "body_name": "Foot_L",
+        "name": "Foot left"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            -9,
+            -9.0,
+            0
+          ]
+        ],
+        "radius": "foot_bot_r",
+        "name": "Foot left base"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "offset": "0",
+        "name": "Footright"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.rectangle.rounded",
+        "params": {
+          "p0": [
+            2.0,
+            -9.0
+          ],
+          "p1": [
+            16.0,
+            9.0
+          ],
+          "radius": "foot_r"
+        },
+        "dimensions": {
+          "width": "foot_w",
+          "height": "foot_d"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "foot_h",
+        "operation": "new",
+        "body_name": "Foot_R",
+        "name": "Foot right"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            9,
+            -9.0,
+            0
+          ]
+        ],
+        "radius": "foot_bot_r",
+        "name": "Foot right base"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "offset": "body_z",
+        "name": "BodySketch"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.rectangle.rounded",
+        "params": {
+          "p0": [
+            -16.5,
+            -10.0
+          ],
+          "p1": [
+            16.5,
+            10.0
+          ],
+          "radius": "body_r"
+        },
+        "dimensions": {
+          "width": "body_w",
+          "height": "body_d"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "body_h",
+        "operation": "new",
+        "body_name": "Body",
+        "name": "Body"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            0,
+            -10.0,
+            8
+          ]
+        ],
+        "radius": "body_bot_r",
+        "name": "Body base"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "offset": "head_z",
+        "name": "HeadSketch"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.rectangle.rounded",
+        "params": {
+          "p0": [
+            -22.0,
+            -17.0
+          ],
+          "p1": [
+            22.0,
+            17.0
+          ],
+          "radius": "head_r"
+        },
+        "dimensions": {
+          "width": "head_w",
+          "height": "head_d"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "head_h",
+        "operation": "new",
+        "body_name": "Head",
+        "name": "Head"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            0,
+            -17.0,
+            74
+          ]
+        ],
+        "radius": "head_top_r",
+        "name": "Head top"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            0,
+            -17.0,
+            30
+          ]
+        ],
+        "radius": "head_bot_r",
+        "name": "Head bottom"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "offset": "band_z",
+        "name": "BandSketch"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.rectangle.rounded",
+        "params": {
+          "p0": [
+            -22.8,
+            -17.8
+          ],
+          "p1": [
+            22.8,
+            17.8
+          ],
+          "radius": "head_r + band_proud"
+        },
+        "dimensions": {
+          "width": "head_w + 2*band_proud",
+          "height": "head_d + 2*band_proud"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "band_h",
+        "operation": "new",
+        "body_name": "Band",
+        "name": "Band"
+      }
+    },
+    {
+      "command": "solid.chamfer",
+      "params": {
+        "edges": [
+          [
+            0,
+            -17.8,
+            67.5
+          ],
+          [
+            0,
+            -17.8,
+            62
+          ]
+        ],
+        "distance": "0.6",
+        "name": "Band edges"
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "target": "Body",
+        "tools": [
+          "Head",
+          "Foot_L",
+          "Foot_R",
+          "Band"
+        ],
+        "operation": "join",
+        "name": "Buffy solid"
+      }
+    },
+    {
+      "command": "body.rename",
+      "params": {
+        "bodies": [
+          "Body"
+        ],
+        "name": "Buffy"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XZ",
+        "offset": "-13.9",
+        "name": "Cavity"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.rectangle.rounded",
+        "params": {
+          "p0": [
+            -14.75,
+            -64.6
+          ],
+          "p1": [
+            14.75,
+            -35.6
+          ],
+          "radius": "cavity_r"
+        },
+        "dimensions": {
+          "width": "cavity_w",
+          "height": "cavity_h"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "33",
+        "operation": "cut",
+        "name": "Hollow head"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XZ",
+        "offset": "-15.9",
+        "name": "GlassPocket"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.rectangle.rounded",
+        "params": {
+          "p0": [
+            -13.95,
+            -64.3
+          ],
+          "p1": [
+            13.95,
+            -39.7
+          ],
+          "radius": "1"
+        },
+        "dimensions": {
+          "width": "pocket_w",
+          "height": "pocket_h"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "pocket_d",
+        "operation": "cut",
+        "name": "Glass pocket"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XZ",
+        "offset": "-17",
+        "name": "Window"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.rectangle.two_point",
+        "params": {
+          "p0": [
+            -12.0,
+            -56.85
+          ],
+          "p1": [
+            12.0,
+            -43.35
+          ]
+        },
+        "dimensions": {
+          "width": "window_w",
+          "height": "window_h"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "1.1",
+        "operation": "cut",
+        "name": "Screen window"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XZ",
+        "offset": "15",
+        "name": "Rebate"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.rectangle.rounded",
+        "params": {
+          "p0": [
+            -15.75,
+            -65.6
+          ],
+          "p1": [
+            15.75,
+            -34.6
+          ],
+          "radius": "4"
+        },
+        "dimensions": {
+          "width": "rebate_w",
+          "height": "rebate_h"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "2",
+        "operation": "cut",
+        "name": "Cover rebate"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "arm_d",
+        "height": "11",
+        "base": [
+          -14.5,
+          -4,
+          24
+        ],
+        "axis": [
+          -0.4,
+          -0.917,
+          0
+        ],
+        "operation": "join",
+        "name": "Arm left"
+      }
+    },
+    {
+      "command": "solid.sphere",
+      "params": {
+        "diameter": "hand_d",
+        "center": [
+          -18,
+          -16,
+          24
+        ],
+        "operation": "join",
+        "name": "Hand left"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "arm_d",
+        "height": "11",
+        "base": [
+          14.5,
+          -4,
+          24
+        ],
+        "axis": [
+          0.4,
+          -0.917,
+          0
+        ],
+        "operation": "join",
+        "name": "Arm right"
+      }
+    },
+    {
+      "command": "solid.sphere",
+      "params": {
+        "diameter": "hand_d",
+        "center": [
+          18,
+          -16,
+          24
+        ],
+        "operation": "join",
+        "name": "Hand right"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "4.4",
+        "height": "48",
+        "base": [
+          -24,
+          -16.4,
+          24
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "operation": "cut",
+        "name": "Bar bore"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "48",
+        "width": "4.6",
+        "height": "5",
+        "center": [
+          0,
+          -16.4,
+          27.5
+        ],
+        "operation": "cut",
+        "name": "Bar slot"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XZ",
+        "offset": "-17",
+        "name": "Mouth"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "closed": true,
+        "points": [
+          [
+            -7,
+            -37.8
+          ],
+          [
+            -3.64,
+            -35.2
+          ],
+          [
+            0,
+            -37.2
+          ],
+          [
+            3.64,
+            -35.2
+          ],
+          [
+            7,
+            -37.8
+          ],
+          [
+            7,
+            -36.6
+          ],
+          [
+            3.64,
+            -34.0
+          ],
+          [
+            0,
+            -36.0
+          ],
+          [
+            -3.64,
+            -34.0
+          ],
+          [
+            -7,
+            -36.6
+          ]
+        ]
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "0.7",
+        "operation": "cut",
+        "name": "Mouth groove"
+      }
+    },
+    {
+      "command": "file.insert_mesh",
+      "params": {
+        "path": "parts/Screen.stl",
+        "name": "Screen"
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "Screen"
+        ],
+        "matrix": [
+          [
+            -1,
+            0,
+            0,
+            0.25
+          ],
+          [
+            0,
+            -0.0,
+            -1.0,
+            1.45
+          ],
+          [
+            0,
+            -1.0,
+            0.0,
+            52.05
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "name": "Place screen"
+      }
+    },
+    {
+      "command": "file.insert_mesh",
+      "params": {
+        "path": "parts/dumbbell.stl",
+        "name": "Dumbbell"
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "dumbbell"
+        ],
+        "translate": [
+          0,
+          3.1,
+          -13
+        ],
+        "name": "Place dumbbell"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XZ",
+        "offset": "15",
+        "name": "CoverPlate"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.rectangle.rounded",
+        "params": {
+          "p0": [
+            -15.55,
+            -65.4
+          ],
+          "p1": [
+            15.55,
+            -34.8
+          ],
+          "radius": "3.8"
+        },
+        "dimensions": {
+          "width": "rebate_w - 2*cover_gap",
+          "height": "rebate_h - 2*cover_gap"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "2",
+        "operation": "new",
+        "body_name": "Cover",
+        "name": "Cover base"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XZ",
+        "offset": "16",
+        "name": "CoverTop"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.rectangle.rounded",
+        "params": {
+          "p0": [
+            -14,
+            -63.900000000000006
+          ],
+          "p1": [
+            14,
+            -36.3
+          ],
+          "radius": "3.4"
+        },
+        "dimensions": {
+          "width": "rebate_w - 2*cover_gap - 3.1",
+          "height": "rebate_h - 2*cover_gap - 3.1"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "1",
+        "operation": "join",
+        "name": "Cover step"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XZ",
+        "offset": "13",
+        "name": "CoverSpigot"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.rectangle.rounded",
+        "params": {
+          "p0": [
+            -14.55,
+            -64.4
+          ],
+          "p1": [
+            14.55,
+            -35.8
+          ],
+          "radius": "3"
+        },
+        "dimensions": {
+          "width": "cavity_w - 2*cover_gap",
+          "height": "cavity_h - 2*cover_gap"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "2",
+        "operation": "join",
+        "name": "Cover spigot"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XZ",
+        "offset": "16.5",
+        "name": "CoverPanel"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.rectangle.rounded",
+        "params": {
+          "p0": [
+            -10.0,
+            -59.1
+          ],
+          "p1": [
+            10.0,
+            -41.1
+          ],
+          "radius": "3"
+        },
+        "dimensions": {
+          "width": "20",
+          "height": "18"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "panel_d",
+        "operation": "cut",
+        "name": "Cover panel"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "cable_d",
+        "height": "6",
+        "base": [
+          0,
+          12.5,
+          38
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "operation": "cut",
+        "name": "Cable hole"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Buffy"
+        ],
+        "color": "#B7E7BC"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Cover"
+        ],
+        "color": "#9CCFA4"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Screen"
+        ],
+        "color": "#2B3A55"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "dumbbell"
+        ],
+        "color": "#7C8A93"
+      }
+    }
+  ]
+}

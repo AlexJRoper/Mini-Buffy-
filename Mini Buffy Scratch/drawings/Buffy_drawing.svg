@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<rect x="0" y="0" width="420" height="297" fill="#ffffff"/>
+<rect x="10.000" y="10.000" width="400.000" height="277.000" rx="0.000" fill="none" stroke="#111111" stroke-width="0.5"/>
+<rect x="12.000" y="12.000" width="396.000" height="273.000" rx="0.000" fill="none" stroke="#111111" stroke-width="0.2"/>
+<path d="M 54.000 227.000 L 54.000 234.200 Q 54.000 235.000 54.800 235.000 L 67.200 235.000 Q 68.000 235.000 68.000 234.200 L 68.000 227.000 Z" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<path d="M 72.000 227.000 L 72.000 234.200 Q 72.000 235.000 72.800 235.000 L 85.200 235.000 Q 86.000 235.000 86.000 234.200 L 86.000 227.000 Z" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<rect x="53.500" y="205.000" width="33.000" height="22.000" rx="9.000" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<rect x="48.000" y="161.000" width="44.000" height="44.000" rx="9.000" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<rect x="47.200" y="167.500" width="45.600" height="5.500" rx="9.800" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<rect x="58.000" y="178.150" width="24.000" height="13.500" rx="0.500" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<rect x="59.150" y="179.450" width="21.700" height="10.900" rx="0.400" fill="#e8e8e8" stroke="#111111" stroke-width="0.35"/>
+<polyline points="63.000,197.200 66.360,199.800 70.000,197.800 73.640,199.800 77.000,197.200 77.000,198.400 73.640,201.000 70.000,199.000 66.360,201.000 63.000,198.400" fill="none" stroke="#111111" stroke-width="0.45"/>
+<line x1="55.500" y1="211.000" x2="52.000" y2="211.000" stroke="#b0d0b6" stroke-width="4.5" stroke-linecap="round"/>
+<line x1="84.500" y1="211.000" x2="88.000" y2="211.000" stroke="#b0d0b6" stroke-width="4.5" stroke-linecap="round"/>
+<line x1="31.500" y1="211.000" x2="108.500" y2="211.000" stroke="#9aa7ad" stroke-width="4.0" stroke-linecap="butt"/>
+<rect x="38.000" y="206.500" width="4.500" height="9.000" rx="0.400" fill="#9aa7ad" stroke="#111111" stroke-width="0.35"/>
+<rect x="34.000" y="203.000" width="5.000" height="16.000" rx="1.200" fill="#9aa7ad" stroke="#111111" stroke-width="0.35"/>
+<rect x="31.500" y="206.000" width="2.500" height="10.000" rx="0.800" fill="#9aa7ad" stroke="#111111" stroke-width="0.35"/>
+<rect x="97.500" y="206.500" width="4.500" height="9.000" rx="0.400" fill="#9aa7ad" stroke="#111111" stroke-width="0.35"/>
+<rect x="101.000" y="203.000" width="5.000" height="16.000" rx="1.200" fill="#9aa7ad" stroke="#111111" stroke-width="0.35"/>
+<rect x="106.000" y="206.000" width="2.500" height="10.000" rx="0.800" fill="#9aa7ad" stroke="#111111" stroke-width="0.35"/>
+<circle cx="52.000" cy="211.000" r="5.000" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<circle cx="88.000" cy="211.000" r="5.000" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<line x1="70.000" y1="156.000" x2="70.000" y2="240.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt" stroke-dasharray="5 1.2 1 1.2"/>
+<line x1="48.000" y1="161.000" x2="30.000" y2="161.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="48.000" y1="235.000" x2="30.000" y2="235.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="32.000" y1="161.000" x2="32.000" y2="235.000" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="32.000,161.000 32.592,162.269 31.408,162.269" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="32.000,235.000 31.408,233.731 32.592,233.731" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="30.900" y="198.900" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="end">74</text>
+<line x1="53.500" y1="227.000" x2="53.500" y2="244.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="86.500" y1="227.000" x2="86.500" y2="244.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="53.500" y1="242.000" x2="86.500" y2="242.000" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="53.500,242.000 52.231,242.592 52.231,241.408" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="86.500,242.000 87.769,241.408 87.769,242.592" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="70.000" y="245.200" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="middle">33</text>
+<line x1="92.000" y1="173.000" x2="102.000" y2="173.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="92.000" y1="167.500" x2="102.000" y2="167.500" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="100.000" y1="167.500" x2="100.000" y2="173.000" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="100.000,167.500 100.592,168.769 99.408,168.769" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="100.000,173.000 99.408,171.731 100.592,171.731" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="101.100" y="171.150" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="start">5.5</text>
+<line x1="86.000" y1="227.000" x2="98.000" y2="227.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="86.000" y1="235.000" x2="98.000" y2="235.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="96.000" y1="227.000" x2="96.000" y2="235.000" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="96.000,227.000 96.592,228.269 95.408,228.269" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="96.000,235.000 95.408,233.731 96.592,233.731" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="97.100" y="231.900" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="start">8</text>
+<line x1="58.000" y1="178.150" x2="51.000" y2="178.150" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="58.000" y1="191.650" x2="51.000" y2="191.650" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="53.000" y1="178.150" x2="53.000" y2="191.650" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="53.000,178.150 53.592,179.419 52.408,179.419" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="53.000,191.650 52.408,190.381 53.592,190.381" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="51.900" y="185.800" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="end">13.5</text>
+<line x1="58.000" y1="178.150" x2="58.000" y2="185.150" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="82.000" y1="178.150" x2="82.000" y2="185.150" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="58.000" y1="183.150" x2="82.000" y2="183.150" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="58.000,183.150 56.731,183.742 56.731,182.558" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="82.000,183.150 83.269,182.558 83.269,183.742" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="70.000" y="182.050" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="middle">24</text>
+<line x1="97.000" y1="179.900" x2="80.000" y2="181.900" stroke="#111111" stroke-width="0.18" stroke-linecap="butt"/>
+<circle cx="80.000" cy="181.900" r="0.400" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="98.400" y="180.800" font-family="Helvetica, Arial, sans-serif" font-size="2.5" font-weight="normal" fill="#111111" text-anchor="start">SCREEN 27.5 x 28, FLAT</text>
+<line x1="108.500" y1="206.000" x2="104.000" y2="207.000" stroke="#111111" stroke-width="0.18" stroke-linecap="butt"/>
+<circle cx="104.000" cy="207.000" r="0.400" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="109.900" y="206.900" font-family="Helvetica, Arial, sans-serif" font-size="2.5" font-weight="normal" fill="#111111" text-anchor="start">&#216;16 WEIGHT</text>
+<text x="48.000" y="249.000" font-family="Helvetica, Arial, sans-serif" font-size="3.4" font-weight="bold" fill="#111111" text-anchor="start">FRONT VIEW</text>
+<path d="M 176.000 227.000 L 176.000 234.200 Q 176.000 235.000 176.800 235.000 L 193.200 235.000 Q 194.000 235.000 194.000 234.200 L 194.000 227.000 Z" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<rect x="175.000" y="205.000" width="20.000" height="22.000" rx="9.000" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<rect x="168.000" y="161.000" width="34.000" height="44.000" rx="9.000" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<rect x="167.200" y="167.500" width="35.600" height="5.500" rx="9.800" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<rect x="200.000" y="169.600" width="2.000" height="30.600" rx="1.000" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<line x1="181.000" y1="211.000" x2="169.000" y2="211.000" stroke="#b0d0b6" stroke-width="4.5" stroke-linecap="round"/>
+<circle cx="168.600" cy="211.000" r="8.000" fill="#9aa7ad" stroke="#111111" stroke-width="0.35"/>
+<circle cx="169.000" cy="211.000" r="5.000" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<line x1="185.000" y1="156.000" x2="185.000" y2="240.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt" stroke-dasharray="5 1.2 1 1.2"/>
+<line x1="168.000" y1="161.000" x2="168.000" y2="153.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="202.000" y1="161.000" x2="202.000" y2="153.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="168.000" y1="155.000" x2="202.000" y2="155.000" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="168.000,155.000 166.731,155.592 166.731,154.408" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="202.000,155.000 203.269,154.408 203.269,155.592" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="185.000" y="153.900" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="middle">34</text>
+<line x1="167.200" y1="173.000" x2="167.200" y2="244.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="202.800" y1="173.000" x2="202.800" y2="244.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="167.200" y1="242.000" x2="202.800" y2="242.000" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="167.200,242.000 165.931,242.592 165.931,241.408" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="202.800,242.000 204.069,241.408 204.069,242.592" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="185.000" y="245.200" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="middle">35.6</text>
+<line x1="175.000" y1="227.000" x2="168.000" y2="227.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="175.000" y1="235.000" x2="168.000" y2="235.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="170.000" y1="227.000" x2="170.000" y2="235.000" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="170.000,227.000 170.592,228.269 169.408,228.269" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="170.000,235.000 169.408,233.731 170.592,233.731" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="168.900" y="231.900" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="end">8</text>
+<line x1="202.000" y1="173.000" x2="214.000" y2="173.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="202.000" y1="235.000" x2="214.000" y2="235.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="212.000" y1="173.000" x2="212.000" y2="235.000" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="212.000,173.000 212.592,174.269 211.408,174.269" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="212.000,235.000 211.408,233.731 212.592,233.731" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="213.100" y="204.900" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="start">62</text>
+<text x="168.000" y="249.000" font-family="Helvetica, Arial, sans-serif" font-size="3.4" font-weight="bold" fill="#111111" text-anchor="start">LEFT VIEW</text>
+<rect x="48.000" y="78.000" width="44.000" height="34.000" rx="9.000" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<rect x="47.200" y="77.200" width="45.600" height="35.600" rx="9.800" fill="none" stroke="#111111" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<rect x="53.500" y="85.000" width="33.000" height="20.000" rx="9.000" fill="none" stroke="#111111" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<rect x="54.000" y="86.000" width="14.000" height="18.000" rx="4.000" fill="none" stroke="#111111" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<rect x="72.000" y="86.000" width="14.000" height="18.000" rx="4.000" fill="none" stroke="#111111" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<line x1="55.500" y1="99.000" x2="52.000" y2="111.000" stroke="#b0d0b6" stroke-width="4.5" stroke-linecap="round"/>
+<line x1="84.500" y1="99.000" x2="88.000" y2="111.000" stroke="#b0d0b6" stroke-width="4.5" stroke-linecap="round"/>
+<line x1="31.500" y1="111.400" x2="108.500" y2="111.400" stroke="#9aa7ad" stroke-width="4.0" stroke-linecap="butt"/>
+<rect x="34.000" y="103.400" width="5.000" height="16.000" rx="1.200" fill="#9aa7ad" stroke="#111111" stroke-width="0.35"/>
+<rect x="31.500" y="106.400" width="2.500" height="10.000" rx="0.800" fill="#9aa7ad" stroke="#111111" stroke-width="0.35"/>
+<rect x="101.000" y="103.400" width="5.000" height="16.000" rx="1.200" fill="#9aa7ad" stroke="#111111" stroke-width="0.35"/>
+<rect x="106.000" y="106.400" width="2.500" height="10.000" rx="0.800" fill="#9aa7ad" stroke="#111111" stroke-width="0.35"/>
+<circle cx="52.000" cy="111.000" r="5.000" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<circle cx="88.000" cy="111.000" r="5.000" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<line x1="70.000" y1="71.000" x2="70.000" y2="119.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt" stroke-dasharray="5 1.2 1 1.2"/>
+<line x1="35.000" y1="95.000" x2="105.000" y2="95.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt" stroke-dasharray="5 1.2 1 1.2"/>
+<line x1="48.000" y1="78.000" x2="48.000" y2="68.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="92.000" y1="78.000" x2="92.000" y2="68.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="48.000" y1="70.000" x2="92.000" y2="70.000" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="48.000,70.000 46.731,70.592 46.731,69.408" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="92.000,70.000 93.269,69.408 93.269,70.592" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="70.000" y="68.900" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="middle">44</text>
+<line x1="48.000" y1="78.000" x2="38.000" y2="78.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="48.000" y1="112.000" x2="38.000" y2="112.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="40.000" y1="78.000" x2="40.000" y2="112.000" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="40.000,78.000 40.592,79.269 39.408,79.269" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="40.000,112.000 39.408,110.731 40.592,110.731" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="38.900" y="95.900" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="end">34</text>
+<line x1="31.500" y1="119.400" x2="31.500" y2="127.400" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="108.500" y1="119.400" x2="108.500" y2="127.400" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="31.500" y1="125.400" x2="108.500" y2="125.400" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="31.500,125.400 30.231,125.992 30.231,124.808" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="108.500,125.400 109.769,124.808 109.769,125.992" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="70.000" y="128.600" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="middle">77</text>
+<line x1="100.000" y1="88.000" x2="83.500" y2="88.000" stroke="#111111" stroke-width="0.18" stroke-linecap="butt"/>
+<circle cx="83.500" cy="88.000" r="0.400" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="101.400" y="88.900" font-family="Helvetica, Arial, sans-serif" font-size="2.5" font-weight="normal" fill="#111111" text-anchor="start">BODY 33x20</text>
+<line x1="100.000" y1="76.000" x2="79.000" y2="86.000" stroke="#111111" stroke-width="0.18" stroke-linecap="butt"/>
+<circle cx="79.000" cy="86.000" r="0.400" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="101.400" y="76.900" font-family="Helvetica, Arial, sans-serif" font-size="2.5" font-weight="normal" fill="#111111" text-anchor="start">2x FOOT 14x18</text>
+<text x="48.000" y="62.000" font-family="Helvetica, Arial, sans-serif" font-size="3.4" font-weight="bold" fill="#111111" text-anchor="start">TOP VIEW</text>
+<rect x="163.000" y="61.000" width="44.000" height="44.000" rx="9.000" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<rect x="162.200" y="67.500" width="45.600" height="5.500" rx="9.800" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<rect x="168.500" y="105.000" width="33.000" height="22.000" rx="9.000" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<path d="M 187.000 127.000 L 187.000 134.200 Q 187.000 135.000 187.800 135.000 L 200.200 135.000 Q 201.000 135.000 201.000 134.200 L 201.000 127.000 Z" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<path d="M 169.000 127.000 L 169.000 134.200 Q 169.000 135.000 169.800 135.000 L 182.200 135.000 Q 183.000 135.000 183.000 134.200 L 183.000 127.000 Z" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<rect x="169.450" y="69.600" width="31.100" height="30.600" rx="3.800" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<rect x="171.000" y="71.100" width="28.000" height="27.600" rx="3.400" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<rect x="175.000" y="75.900" width="20.000" height="18.000" rx="3.000" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<circle cx="185.000" cy="97.000" r="2.500" fill="#ffffff" stroke="#111111" stroke-width="0.35"/>
+<line x1="185.000" y1="56.000" x2="185.000" y2="140.000" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt" stroke-dasharray="5 1.2 1 1.2"/>
+<line x1="169.450" y1="69.600" x2="161.450" y2="69.600" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="200.550" y1="69.600" x2="208.550" y2="69.600" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="169.450" y1="64.600" x2="200.550" y2="64.600" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="169.450,64.600 168.181,65.192 168.181,64.008" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="200.550,64.600 201.819,64.008 201.819,65.192" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="185.000" y="63.500" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="middle">31.1</text>
+<line x1="200.550" y1="69.600" x2="210.550" y2="69.600" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="200.550" y1="100.200" x2="210.550" y2="100.200" stroke="#8a8a8a" stroke-width="0.16" stroke-linecap="butt"/>
+<line x1="208.550" y1="69.600" x2="208.550" y2="100.200" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="208.550,69.600 209.142,70.869 207.958,70.869" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="208.550,100.200 207.958,98.931 209.142,98.931" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="209.650" y="85.800" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="start">30.6</text>
+<line x1="212.000" y1="96.900" x2="177.000" y2="96.900" stroke="#111111" stroke-width="0.18" stroke-linecap="butt"/>
+<circle cx="177.000" cy="96.900" r="0.400" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="213.400" y="97.800" font-family="Helvetica, Arial, sans-serif" font-size="2.3" font-weight="normal" fill="#111111" text-anchor="start">PANEL 20x18, 0.5 DEEP</text>
+<line x1="212.000" y1="106.000" x2="188.500" y2="98.000" stroke="#111111" stroke-width="0.18" stroke-linecap="butt"/>
+<circle cx="188.500" cy="98.000" r="0.400" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="213.400" y="106.900" font-family="Helvetica, Arial, sans-serif" font-size="2.3" font-weight="normal" fill="#111111" text-anchor="start">CABLE &#216;5</text>
+<text x="163.000" y="57.000" font-family="Helvetica, Arial, sans-serif" font-size="3.4" font-weight="bold" fill="#111111" text-anchor="start">BACK VIEW</text>
+<polygon points="310.379,163.500 310.473,162.948 310.752,162.418 311.204,161.929 311.813,161.500 320.474,156.500 321.216,156.148 322.063,155.887 322.982,155.726 323.938,155.672 324.894,155.726 325.813,155.887 326.660,156.148 327.402,156.500 332.598,159.500 333.207,159.929 333.660,160.418 333.939,160.948 334.033,161.500 334.033,169.500 333.939,170.052 333.660,170.582 333.207,171.071 332.598,171.500 323.938,176.500 323.195,176.852 322.348,177.113 321.429,177.274 320.474,177.328 319.518,177.274 318.599,177.113 317.752,176.852 317.010,176.500 311.813,173.500 311.204,173.071 310.752,172.582 310.473,172.052 310.379,171.500" fill="#b0d0b6" stroke="#111111" stroke-width="0.35"/>
+<polygon points="332.598,163.500 333.207,163.071 333.660,162.582 333.939,162.052 334.033,161.500 333.939,160.948 333.660,160.418 333.207,159.929 332.598,159.500 327.402,156.500 326.660,156.148 325.813,155.887 324.894,155.726 323.938,155.672 322.982,155.726 322.063,155.887 321.216,156.148 320.474,156.500 311.813,161.500 311.204,161.929 310.752,162.418 310.473,162.948 310.379,163.500 310.473,164.052 310.752,164.582 311.204,165.071 311.813,165.500 317.010,168.500 317.752,168.852 318.599,169.113 319.518,169.274 320.474,169.328 321.429,169.274 322.348,169.113 323.195,168.852 323.938,168.500" fill="#e3f0e6" stroke="#111111" stroke-width="0.35"/>
+<polygon points="325.967,172.500 326.061,171.948 326.340,171.418 326.793,170.929 327.402,170.500 336.062,165.500 336.805,165.148 337.652,164.887 338.571,164.726 339.526,164.672 340.482,164.726 341.401,164.887 342.248,165.148 342.990,165.500 348.187,168.500 348.796,168.929 349.248,169.418 349.527,169.948 349.621,170.500 349.621,178.500 349.527,179.052 349.248,179.582 348.796,180.071 348.187,180.500 339.526,185.500 338.784,185.852 337.937,186.113 337.018,186.274 336.062,186.328 335.106,186.274 334.187,186.113 333.340,185.852 332.598,185.500 327.402,182.500 326.793,182.071 326.340,181.582 326.061,181.052 325.967,180.500" fill="#b0d0b6" stroke="#111111" stroke-width="0.35"/>
+<polygon points="348.187,172.500 348.796,172.071 349.248,171.582 349.527,171.052 349.621,170.500 349.527,169.948 349.248,169.418 348.796,168.929 348.187,168.500 342.990,165.500 342.248,165.148 341.401,164.887 340.482,164.726 339.526,164.672 338.571,164.726 337.652,164.887 336.805,165.148 336.062,165.500 327.402,170.500 326.793,170.929 326.340,171.418 326.061,171.948 325.967,172.500 326.061,173.052 326.340,173.582 326.793,174.071 327.402,174.500 332.598,177.500 333.340,177.852 334.187,178.113 335.106,178.274 336.062,178.328 337.018,178.274 337.937,178.113 338.784,177.852 339.526,177.500" fill="#e3f0e6" stroke="#111111" stroke-width="0.35"/>
+<polygon points="311.616,141.750 311.828,140.508 312.455,139.315 313.474,138.214 314.845,137.250 316.577,136.250 318.247,135.459 320.153,134.870 322.220,134.508 324.371,134.386 326.521,134.508 328.589,134.870 330.495,135.459 332.165,136.250 345.155,143.750 346.526,144.714 347.545,145.815 348.172,147.008 348.384,148.250 348.384,170.250 348.172,171.492 347.545,172.685 346.526,173.786 345.155,174.750 343.423,175.750 341.753,176.541 339.847,177.130 337.780,177.492 335.629,177.614 333.479,177.492 331.411,177.130 329.505,176.541 327.835,175.750 314.845,168.250 313.474,167.286 312.455,166.185 311.828,164.992 311.616,163.750" fill="#b0d0b6" stroke="#111111" stroke-width="0.35"/>
+<polygon points="345.155,152.750 346.526,151.786 347.545,150.685 348.172,149.492 348.384,148.250 348.172,147.008 347.545,145.815 346.526,144.714 345.155,143.750 332.165,136.250 330.495,135.459 328.589,134.870 326.521,134.508 324.371,134.386 322.220,134.508 320.153,134.870 318.247,135.459 316.577,136.250 314.845,137.250 313.474,138.214 312.455,139.315 311.828,140.508 311.616,141.750 311.828,142.992 312.455,144.185 313.474,145.286 314.845,146.250 327.835,153.750 329.505,154.541 331.411,155.130 333.479,155.492 335.629,155.614 337.780,155.492 339.847,155.130 341.753,154.541 343.423,153.750" fill="#e3f0e6" stroke="#111111" stroke-width="0.35"/>
+<polygon points="300.791,98.500 301.003,97.258 301.630,96.065 302.648,94.964 304.019,94.000 317.876,86.000 319.546,85.209 321.452,84.620 323.519,84.258 325.670,84.136 327.820,84.258 329.888,84.620 331.794,85.209 333.464,86.000 355.981,99.000 357.352,99.964 358.370,101.065 358.997,102.258 359.209,103.500 359.209,147.500 358.997,148.742 358.370,149.935 357.352,151.036 355.981,152.000 342.124,160.000 340.454,160.791 338.548,161.380 336.481,161.742 334.330,161.864 332.180,161.742 330.112,161.380 328.206,160.791 326.536,160.000 304.019,147.000 302.648,146.036 301.630,144.935 301.003,143.742 300.791,142.500" fill="#b0d0b6" stroke="#111111" stroke-width="0.35"/>
+<polygon points="355.981,108.000 357.352,107.036 358.370,105.935 358.997,104.742 359.209,103.500 358.997,102.258 358.370,101.065 357.352,99.964 355.981,99.000 333.464,86.000 331.794,85.209 329.888,84.620 327.820,84.258 325.670,84.136 323.519,84.258 321.452,84.620 319.546,85.209 317.876,86.000 304.019,94.000 302.648,94.964 301.630,96.065 301.003,97.258 300.791,98.500 301.003,99.742 301.630,100.935 302.648,102.036 304.019,103.000 326.536,116.000 328.206,116.791 330.112,117.380 332.180,117.742 334.330,117.864 336.481,117.742 338.548,117.380 340.454,116.791 342.124,116.000" fill="#e3f0e6" stroke="#111111" stroke-width="0.35"/>
+<polygon points="299.811,105.000 300.042,103.648 300.725,102.348 301.834,101.150 303.326,100.100 317.183,92.100 319.002,91.238 321.077,90.598 323.328,90.204 325.670,90.070 328.011,90.204 330.263,90.598 332.338,91.238 334.157,92.100 356.674,105.100 358.166,106.150 359.275,107.348 359.958,108.648 360.189,110.000 360.189,115.500 359.958,116.852 359.275,118.152 358.166,119.350 356.674,120.400 342.817,128.400 340.998,129.262 338.923,129.902 336.672,130.296 334.330,130.430 331.989,130.296 329.737,129.902 327.662,129.262 325.843,128.400 303.326,115.400 301.834,114.350 300.725,113.152 300.042,111.852 299.811,110.500" fill="#b0d0b6" stroke="#111111" stroke-width="0.35"/>
+<polygon points="304.885,120.650 325.670,132.650 325.670,146.150 304.885,134.150" fill="#2b3a55" stroke="#111111" stroke-width="0.35"/>
+<line x1="313.979" y1="145.750" x2="300.555" y2="150.000" stroke="#b0d0b6" stroke-width="4.5" stroke-linecap="round"/>
+<line x1="339.093" y1="160.250" x2="331.732" y2="168.000" stroke="#b0d0b6" stroke-width="4.5" stroke-linecap="round"/>
+<line x1="282.455" y1="139.950" x2="349.139" y2="178.450" stroke="#9aa7ad" stroke-width="4.0" stroke-linecap="butt"/>
+<circle cx="286.785" cy="142.450" r="8.000" fill="#9aa7ad" stroke="#111111" stroke-width="0.35"/>
+<circle cx="344.809" cy="175.950" r="8.000" fill="#9aa7ad" stroke="#111111" stroke-width="0.35"/>
+<circle cx="300.555" cy="150.000" r="5.000" fill="#e3f0e6" stroke="#111111" stroke-width="0.35"/>
+<circle cx="331.732" cy="168.000" r="5.000" fill="#e3f0e6" stroke="#111111" stroke-width="0.35"/>
+<line x1="278.000" y1="101.000" x2="278.000" y2="175.000" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="278.000,101.000 278.592,102.269 277.408,102.269" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="278.000,175.000 277.408,173.731 278.592,173.731" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="276.000" y="139.000" font-family="Helvetica, Arial, sans-serif" font-size="3.0" font-weight="normal" fill="#111111" text-anchor="end" transform="rotate(-90 276.000 139.000)">74</text>
+<line x1="269.455" y1="162.467" x2="336.139" y2="200.967" stroke="#111111" stroke-width="0.2" stroke-linecap="butt"/>
+<polygon points="269.455,162.467 268.061,162.345 268.652,161.320" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<polygon points="336.139,200.967 337.534,201.089 336.942,202.113" fill="#111111" stroke="#111111" stroke-width="0.1"/>
+<text x="302.097" y="183.829" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="middle" transform="rotate(29.999999999999993 302.097 183.829)">77</text>
+<text x="270.000" y="43.000" font-family="Helvetica, Arial, sans-serif" font-size="3.4" font-weight="bold" fill="#111111" text-anchor="start">ISOMETRIC VIEW</text>
+<rect x="258.000" y="240.000" width="152.000" height="45.000" rx="0.000" fill="none" stroke="#111111" stroke-width="0.5"/>
+<line x1="258.000" y1="252.000" x2="410.000" y2="252.000" stroke="#111111" stroke-width="0.35" stroke-linecap="butt"/>
+<line x1="258.000" y1="264.000" x2="410.000" y2="264.000" stroke="#111111" stroke-width="0.35" stroke-linecap="butt"/>
+<line x1="354.000" y1="264.000" x2="354.000" y2="285.000" stroke="#111111" stroke-width="0.35" stroke-linecap="butt"/>
+<line x1="354.000" y1="274.000" x2="410.000" y2="274.000" stroke="#111111" stroke-width="0.35" stroke-linecap="butt"/>
+<text x="261.000" y="248.000" font-family="Helvetica, Arial, sans-serif" font-size="4.2" font-weight="bold" fill="#111111" text-anchor="start">MINI BUFFY &#8212; FREEBUFF MASCOT</text>
+<text x="261.000" y="260.000" font-family="Helvetica, Arial, sans-serif" font-size="2.8" font-weight="normal" fill="#111111" text-anchor="start">OLED SCREEN, DUMBBELL, BACK COVER</text>
+<text x="261.000" y="270.000" font-family="Helvetica, Arial, sans-serif" font-size="3.0" font-weight="normal" fill="#111111" text-anchor="start">DRAWING  MB-003</text>
+<text x="261.000" y="280.000" font-family="Helvetica, Arial, sans-serif" font-size="3.0" font-weight="normal" fill="#111111" text-anchor="start">SCALE 1:1     UNITS mm</text>
+<text x="357.000" y="270.000" font-family="Helvetica, Arial, sans-serif" font-size="3.0" font-weight="normal" fill="#111111" text-anchor="start">DATE  2026-12-11</text>
+<text x="357.000" y="280.000" font-family="Helvetica, Arial, sans-serif" font-size="3.0" font-weight="normal" fill="#111111" text-anchor="start">DRAWN  BUFFY</text>
+<text x="407.000" y="248.000" font-family="Helvetica, Arial, sans-serif" font-size="4.0" font-weight="bold" fill="#111111" text-anchor="end">A3</text>
+<text x="18.000" y="263.000" font-family="Helvetica, Arial, sans-serif" font-size="3.0" font-weight="bold" fill="#111111" text-anchor="start">NOTES</text>
+<text x="18.000" y="267.000" font-family="Helvetica, Arial, sans-serif" font-size="2.5" font-weight="normal" fill="#111111" text-anchor="start">1. ALL DIMENSIONS IN MILLIMETRES. THIRD-ANGLE PROJECTION.</text>
+<text x="18.000" y="270.200" font-family="Helvetica, Arial, sans-serif" font-size="2.5" font-weight="normal" fill="#111111" text-anchor="start">2. BUFFY 50.7 cm&#179;, COVER 3.3 cm&#179;. BOTH MESHES WATERTIGHT.</text>
+<text x="18.000" y="273.400" font-family="Helvetica, Arial, sans-serif" font-size="2.5" font-weight="normal" fill="#111111" text-anchor="start">3. PRINT UPRIGHT ON THE FEET, NO SUPPORTS, 0.4 mm NOZZLE.</text>
+<text x="18.000" y="276.600" font-family="Helvetica, Arial, sans-serif" font-size="2.5" font-weight="normal" fill="#111111" text-anchor="start">4. SCREEN FLAT IN ITS POCKET, CAVITY OPEN FROM THE BACK.</text>
+<text x="18.000" y="279.800" font-family="Helvetica, Arial, sans-serif" font-size="2.5" font-weight="normal" fill="#111111" text-anchor="start">5. CABLE LEAVES THROUGH THE &#216;5 HOLE IN THE COVER.</text>
+<text x="18.000" y="283.000" font-family="Helvetica, Arial, sans-serif" font-size="2.5" font-weight="normal" fill="#111111" text-anchor="start">6. PRESS THE BAR INTO THE OPEN SLOTS IN THE HANDS.</text>
+</svg>
