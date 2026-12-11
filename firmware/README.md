@@ -11,7 +11,7 @@ waiting and session screens add their own marks, described below.
 
 The physical head already has the little "w" mouth, 5.8 mm below the screen
 window. The idle face draws the eyes only. The state screens add falling code,
-a small prompt mark, pupil checks or the session text. None of them draws a mouth.
+question-mark pupils or pupil checks. None of them draws a mouth.
 
 A base archetype gives each emotion its eye shape. Random modifiers make every
 face different. The engine builds a deck of **1024 expressions with no
@@ -175,8 +175,8 @@ The engine also does these things without a new face:
 - **Eye drift**: the main face scans about 13.5 pixels left or right and 8
   pixels up or down on a quick spring. A guest scans 10.5 to 13.7 pixels left or
   right and 5.6 to 8 pixels up or down, scaled by its bounce.
-- **Shake**: a rapid tremble on a wide bounce. The eye pair can move about 12
-  pixels left or right and 6 pixels up or down before the shake fades.
+- **Shake**: a short tremble of the eye pair, about 3 pixels, that fades out
+  in under a second. It reads as tension, not as a broken screen.
 - **Pupil pulse**: a slow size change at the face's own tempo.
 
 ## The 22 archetypes
@@ -221,33 +221,39 @@ starts at login and reconnects to the board's USB port by itself.
 |-------|-----------------|
 | Idle | The main face and its short guests, with blinks and desk looks. |
 | Thinking | A focused, narrow-eyed face, with small code glyphs falling down the screen behind the eyes. |
-| Waiting | The skeptical face: one raised lid, a side look, and a small question mark above the eyes. |
+| Waiting | An open, balanced face that looks at you, with a question mark as each pupil. |
 | Error | The shocked face, then the glitched face, about every 1.4 seconds. |
-| Done | A happy face with a black check mark in each pupil. With the USB bridge the checks come after 10 seconds with no tool event and stay for 10 seconds; with the WiFi bridge they stay for 4 seconds. Then the idle face returns. |
+| Done | A happy face with a black check mark in each pupil, for 10 seconds. |
 
 The thinking rain is a set of small code glyphs and dots that fall behind the
-eyes, like the Matrix. The waiting mark is a small question mark in the gap
-above the eyes. The done checks
-replace the pupils; the eyes and lids stay the same. These marks belong to
-their state only. Idle keeps the clean Buffy look.
+eyes, like the Matrix. The waiting mark is a question mark in each pupil, so
+the face reads as "I need an answer". The done checks replace the pupils; the
+eyes and lids stay the same. These marks belong to their state only. Idle
+keeps the clean Buffy look.
 
-The checkmark face shows after 10 seconds with no tool event and stays for
-10 seconds with the USB bridge; the WiFi bridge keeps its 4 second check face.
-The screen follows the agent, with no model pop-up. The model and time are on
-the dashboard.
+The check eyes appear only when the turn really ends. The agent writes `done`
+to `buffy_state.json` when the request is complete and checked. The checks
+stay for 10 seconds, then the face returns to idle. The bridge never guesses
+`done` from a quiet time, because Freebuff's only runnable hooks are the two
+tool hooks. If a turn goes quiet without a `done` write, the thinking face
+returns to the calm face after `BUFFY_TURN_QUIET` seconds. The screen follows
+the agent, with no model pop-up. The model and time are on the dashboard.
 
-The bridge uses two signals for the face: the state file and the Freebuff
-thread's turn state. Freebuff runs hooks only around tool calls, not at the
-start or the end of a turn. So `pre_tool` starts the thinking face and
-`post_tool` keeps it for a quiet time. A long thought between two tools can
-show the check eyes early. The thread state is only a fallback hint; on this
-Mac it is usually idle. The hook state is the main signal, and the state file
-also covers waiting and error.
+The bridge reads the state file and the Freebuff thread's turn state, and it
+watches the tool hooks. A `pre_tool` with no `post_tool` yet holds the thinking
+face through a long command. A post hook also keeps thinking: the tool ended,
+but the reply may still be coming. Freebuff sends no hook for its question
+tool, so the agent writes `waiting` just before it asks. A post hook keeps a
+fresh `waiting`, `error` or `done` write. The next tool call writes `thinking`
+after the answer; the agent writes `thinking` itself after a text-only reply.
+The agent writes waiting and done, and the bridge never invents either one.
 
 The board also accepts `POST /status` from the WiFi bridge in
 `firmware/status_bridge/`. The JSON states are idle, working, blocked,
-completed and error. After the first WiFi POST, the board ignores the USB
-AUTO state until the next boot. This lets a Buffy on a wall charger follow the
+completed and error. Its tool hooks stay working after a tool post and go
+idle after 45 seconds of quiet; only its chat log finish marker, or an
+explicit `completed`, shows the checks. After the first WiFi POST, the board
+ignores the USB AUTO state until the next boot. This lets a Buffy on a wall charger follow the
 WiFi bridge even when the old USB dashboard bridge is running.
 
 Start the WiFi bridge with `python3 firmware/status_bridge/buffy_bridge.py`.
@@ -311,11 +317,17 @@ only the agent face, except the setup screen in setup mode.
 The bridge also takes hooks at `POST /hook` on both preview ports: the LAN
 address on 8790 and the Mac-only address on 8791. The body is JSON with the
 `application/json` content type. It accepts `{"event": "pre_tool"}`,
-`{"event": "post_tool"}` or a state in `{"state": "..."}`. `pre_tool` sets
-`thinking`; `post_tool` keeps `thinking` and, after 10 seconds with no new tool
-event, sets `done`. The tick eyes stay for 10 seconds, then the face returns to
-idle. `BUFFY_TURN_QUIET` and `BUFFY_DONE_HOLD` change both times in seconds. An
-explicit `{"state": "done"}` is immediate. A valid state is
+`{"event": "post_tool"}` or a state in `{"state": "..."}`. A pre tool event
+sets `thinking`. A post tool event also sets `thinking`, unless the agent
+wrote `waiting`, `error` or `done` in the last 5 seconds; then the bridge
+keeps that state. Freebuff has no end-of-turn hook that runs today, so the
+bridge does not guess `done`. The agent writes `done` when the turn is
+complete; the check eyes stay for 10 seconds, then the face returns to idle.
+A `thinking` face with no signal returns to idle after `BUFFY_TURN_QUIET`
+seconds (45 by default). `BUFFY_DONE_HOLD` sets the check hold.
+`BUFFY_DONE_ON_QUIET=1` brings back the old quiet-to-done guess.
+`BUFFY_TOOL_STALE` (900 seconds) drops a tool that never sends its post hook.
+An explicit `{"state": "done"}` is immediate. A valid state is
 idle, thinking, waiting, error or done; working, blocked and completed are
 aliases. The bridge writes `buffy_state.json` and sends the state to the board
 over USB when the cable is connected. A Freebuff hook can call it:

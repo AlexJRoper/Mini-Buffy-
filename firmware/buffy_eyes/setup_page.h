@@ -193,7 +193,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;margin-top:26px;line-
       <div class="cmd"><code id="cmdHook">curl -s -m 2 -o /dev/null -X POST http://127.0.0.1:8791/hook -H 'Content-Type: application/json' --data-binary @-</code></div>
     </li>
     <li><b>Add it to PostToolUse too.</b> Use the same command. Save both.</li>
-    <li><b>Test it.</b> Ask Freebuff to run a small command. Mini Buffy's face turns to thinking, then done after 10 seconds of quiet.</li>
+    <li><b>Test it.</b> Ask Freebuff to run a small command. Mini Buffy's face turns to thinking while the tool runs. The check eyes appear when the agent finishes the turn.</li>
   </ol>
   <h3>You are done when</h3>
   <p class="note">Mini Buffy's face follows the agent, and the dashboard shows the board. The bridge starts at login. Mini Buffy's own page is at <code>http://buffy.local</code> when he is on your WiFi.</p>

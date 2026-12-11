@@ -5,7 +5,8 @@ Reads the live Freebuff thread model, the Freebuff session/quota window and the
 agent state, sends them to the ESP32 over USB, serves a live preview on the
 local network, and reads the face state from the board's WiFi /status.
 No mode buttons, no model fields. It accepts POST /hook so a Freebuff hook can
-set the state at the start and the end of a turn.
+keep the face awake while a tool runs. The agent writes done itself, because
+Freebuff runs no end-of-turn hook today.
 
 The agent writes buffy_state.json in Application Support/Buffy (see AGENTS.md).
 The model comes from Freebuff's project database. The time comes from the
@@ -64,12 +65,23 @@ def env_seconds(name, default):
         return default
 
 
-# Freebuff runs hooks only before and after a tool, so it cannot say when a turn
-# starts or ends. After the last tool the model often thinks for a while, then
-# writes the answer. Keep the thinking face for this quiet time, then show the
-# tick eyes for a short hold, then rest at idle.
-TURN_QUIET = env_seconds("BUFFY_TURN_QUIET", 10.0)
+def env_flag(name, default=False):
+    text = os.environ.get(name, "").strip().lower()
+    if not text:
+        return default
+    return text not in ("0", "false", "no", "off")
+
+
+# Seconds of no signal before a thinking turn goes back to the calm face. This
+# is a stale-turn guard, not the end of a turn: it never shows the checks.
+TURN_QUIET = env_seconds("BUFFY_TURN_QUIET", 45.0)
+# Seconds the check eyes stay after an explicit "done".
 DONE_HOLD = env_seconds("BUFFY_DONE_HOLD", 10.0)
+# Old behaviour, off by default: a quiet turn shows the checks. It is what made
+# the checks appear in the middle of a reply, so turn it on only if you want it.
+DONE_ON_QUIET = env_flag("BUFFY_DONE_ON_QUIET", False)
+# A tool call that never sends its post hook stops holding the face after this.
+TOOL_STALE = env_seconds("BUFFY_TOOL_STALE", 900.0)
 
 
 def log(message):
@@ -160,7 +172,6 @@ def read_thread():
         return dict(row) if row else {}
     except sqlite3.Error as error:
         return {"error": str(error)[:120]}
-
 
 
 def freebuff_token():
@@ -276,60 +287,159 @@ class Agent:
         self._state = "idle"
         self._done_since = None
         self._last_event = time.monotonic()
-        self._seen_updated = ""
+        self._file_stamp = None
+        self._pending = {}          # tool name -> monotonic start time
         self._read()
 
+    @staticmethod
+    def _file_stamp_now():
+        try:
+            info = STATE_FILE.stat()
+            return (info.st_mtime_ns, info.st_size, info.st_ino)
+        except OSError:
+            return None
+
     def _read(self):
+        """Read buffy_state.json when it has changed.
+
+        The file's own write time is the signal, not a field inside it. A tiny
+        printf rewrite may not change the bytes at all, but it still means the
+        agent is alive. A half-written file is ignored, so the face never
+        blinks to idle in the middle of a write.
+        """
         with self._lock:
+            stamp = self._file_stamp_now()
+            if stamp is None:
+                self._state = "idle"
+                self._file_stamp = None
+                self._pending.clear()
+                return
+            if stamp == self._file_stamp:
+                return
+            self._file_stamp = stamp
             try:
                 data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-                state = str(data.get("state") or "idle").lower()
-                updated = str(data.get("updated") or "")
             except (OSError, ValueError):
-                state = "idle"
-                updated = ""
-            if state not in STATES:
-                state = "idle"
-            if state != self._state:
-                self._state = state
-                self._done_since = None
-                # A write from another agent counts as activity, so the quiet
-                # timer does not turn its fresh thinking state into done.
-                self._last_event = time.monotonic()
-            elif state == "thinking" and updated and updated != self._seen_updated:
-                # The same agent re-wrote thinking: it is still working.
-                self._last_event = time.monotonic()
-            self._seen_updated = updated
+                # Keep the last face. The next write will be whole.
+                return
+            if not isinstance(data, dict):
+                return
+            state = normalize_state(data.get("state"))
+            if not state:
+                return
+            now = time.monotonic()
+            self._last_event = now
+            self._done_since = None
+            if state == "thinking":
+                pass  # the turn is live; a running tool keeps it awake
+            elif state == "done":
+                self._done_since = now
+                self._pending.clear()
+            else:
+                self._pending.clear()
+            self._state = state
 
     def set_state(self, state):
-        """Save a hook state. Returns the saved state, or ''."""
+        """Save a state from a hook or the agent. Returns it, or ''."""
         state = normalize_state(state)
         if not state:
             return ""
         with self._lock:
+            if not write_state_file(state):
+                return ""
             self._state = state
-            self._done_since = None
+            self._done_since = time.monotonic() if state == "done" else None
             self._last_event = time.monotonic()
-            saved = write_state_file(state)
-        return state if saved else ""
+            if state != "thinking":
+                self._pending.clear()
+            # Do not record the post-write stamp: the agent may have written
+            # between our write and this stat. A None stamp makes the next
+            # read parse the file again and keep that newer state.
+            self._file_stamp = None
+        return state
 
-    def settle(self):
-        """Switch thinking to done after a quiet time. Returns 'done' or ''."""
+    def begin_tool(self, tool):
+        """Remember that a tool is running, so the face stays awake."""
+        with self._lock:
+            key = str(tool or "").strip().lower() or "tool"
+            self._pending[key] = time.monotonic()
+
+    def end_tool(self, tool):
+        with self._lock:
+            key = str(tool or "").strip().lower() or "tool"
+            if key in self._pending:
+                del self._pending[key]
+            elif self._pending:
+                # A post with no matching pre: end the oldest run.
+                oldest = min(self._pending, key=lambda name: self._pending[name])
+                del self._pending[oldest]
+
+    def _tool_running(self):
+        """True while a tool has started and its post hook has not arrived."""
+        now = time.monotonic()
+        for key in list(self._pending):
+            if now - self._pending[key] > TOOL_STALE:
+                del self._pending[key]
+        return bool(self._pending)
+
+    def fresh_state(self):
+        """A waiting, error or done state the agent wrote just now, or ''.
+
+        A tool that writes buffy_state.json ends after the write, so its post
+        hook arrives with the new state already on disk. That post must not
+        wipe the state the agent just asked for. A newer pre hook still wins.
+        """
         with self._lock:
             self._read()
-            if (self._state != "thinking"
-                    or time.monotonic() - self._last_event < TURN_QUIET):
+            if self._state not in ("waiting", "error", "done"):
                 return ""
-            if not write_state_file("done"):
+            try:
+                age = time.time() - STATE_FILE.stat().st_mtime
+            except OSError:
                 return ""
-            self._state = "done"
-            self._done_since = time.monotonic()
-            return "done"
+            return self._state if age < 5.0 else ""
+
+    def settle(self, turn_state=""):
+        """Return thinking to idle when a turn goes quiet.
+
+        The bridge never invents 'done'. Only the agent's own state write, an
+        explicit hook state, or a Stop hook starts the check eyes. A guess
+        after N quiet seconds is how the checks used to appear in the middle
+        of a reply. A quiet turn goes back to the calm face instead.
+        """
+        with self._lock:
+            self._read()
+            stamp = self._file_stamp
+            remote = str(turn_state or "").strip().lower()
+            if self._state != "thinking":
+                return ""
+            if remote in ("running", "working", "thinking", "streaming",
+                          "generating", "busy"):
+                self._last_event = time.monotonic()
+                return ""
+            if self._tool_running():
+                return ""
+            if time.monotonic() - self._last_event < TURN_QUIET:
+                return ""
+            # The agent may have written waiting or done since the read.
+            # Never overwrite a newer write with this stale-turn guess.
+            if self._file_stamp_now() != stamp:
+                return ""
+            state = "done" if DONE_ON_QUIET else "idle"
+            if not write_state_file(state):
+                return ""
+            self._state = state
+            self._done_since = time.monotonic() if state == "done" else None
+            self._file_stamp = None
+            return state
 
     def state(self, turn_state=""):
         with self._lock:
             self._read()
             remote = str(turn_state or "").strip().lower()
+            # The file is the agent's own word, so it is stronger than the
+            # database hint. A stale "running" row must not wipe the waiting
+            # face while a question is open, or the done checks at the end.
             if self._state in ("waiting", "error"):
                 return self._state
             if self._state == "done":
@@ -337,14 +447,32 @@ class Agent:
                     self._done_since = time.monotonic()
                 if time.monotonic() - self._done_since < DONE_HOLD:
                     return "done"
+                # The checks are over. Make the file say what the face shows,
+                # so a bridge restart does not bring the checks back. Only do
+                # this when the file is still the one that held the done state.
+                if (self._file_stamp_now() == self._file_stamp
+                        and write_state_file("idle")):
+                    self._state = "idle"
+                    self._done_since = None
+                    self._file_stamp = None
                 return "idle"
-            if remote in ("waiting", "awaiting_input", "awaiting-input", "needs_input", "input"):
+            # Freebuff's turn state is a hint; on this Mac it is usually idle.
+            # It can wake the face or show waiting, but it must not replace a
+            # state the agent wrote.
+            if remote in ("waiting", "awaiting_input", "awaiting-input",
+                          "needs_input", "input", "blocked"):
                 return "waiting"
             if remote in ("error", "failed"):
                 return "error"
-            if remote in ("running", "working", "thinking", "streaming", "generating", "busy"):
+            if remote in ("running", "working", "thinking", "streaming",
+                          "generating", "busy"):
+                self._last_event = time.monotonic()
                 return "thinking"
             if self._state == "thinking":
+                if self._tool_running():
+                    return "thinking"
+                if time.monotonic() - self._last_event >= TURN_QUIET:
+                    return "idle"
                 return "thinking"
             return "idle"
 
@@ -604,7 +732,7 @@ class Board(threading.Thread):
 
 
 class Settle(threading.Thread):
-    """Shows done after a quiet time, with or without a USB link."""
+    """Returns a quiet turn to idle, with or without a USB link."""
 
     def __init__(self, agent, board):
         super().__init__(name="buffy-settle", daemon=True)
@@ -617,10 +745,12 @@ class Settle(threading.Thread):
 
     def run(self):
         while not self._halt.wait(0.5):
-            state = self.agent.settle()
+            thread = self.board.thread_row
+            turn_state = (thread or {}).get("turn_state") or ""
+            state = self.agent.settle(turn_state)
             if state:
                 self.board.push_state(state)
-                log("hook: %s after %gs quiet" % (state, TURN_QUIET))
+                log("face: %s after %gs without a signal" % (state, TURN_QUIET))
 
 
 class BoardFace(threading.Thread):
@@ -672,7 +802,7 @@ class BoardFace(threading.Thread):
 
 def state_label(state):
     return {
-        "thinking": "THINKING", "waiting": "WAITING", "error": "ERROR",
+        "thinking": "THINKING", "waiting": "NEEDS INPUT", "error": "ERROR",
         "done": "DONE", "idle": "IDLE",
     }.get(state, state.upper())
 
@@ -688,15 +818,34 @@ def hook_state(payload):
     if state:
         return state
     key = re.sub(r"[^a-z]", "", text)
-    if key.startswith("pre"):
+    if key.startswith("pre") or key.startswith("post"):
+        # A tool started or ended. Never "done": Freebuff has no end-of-turn
+        # hook that runs today, and a tool ending says nothing about the reply.
         return "thinking"
-    if key.startswith("post"):
+    if key.startswith(("stop", "turnend", "turnfinished", "sessionend")):
+        # Ready for the day Freebuff runs its Stop hook.
         return "done"
+    if key.startswith(("userprompt", "sessionstart")):
+        return "thinking"
+    if key.startswith(("notification", "permission")):
+        return "waiting"
     return ""
 
 
-def status_payload(agent, usage, thread, board, port, face=""):
-    state = face or agent.state((thread or {}).get("turn_state") or "")
+def tool_is_question(tool):
+    """True for the tool that puts a question in front of the user."""
+    key = re.sub(r"[^a-z]", "", str(tool or "").lower())
+    if not key:
+        return False
+    return (key.startswith("ask") or "question" in key
+            or key in ("requestuserinput", "elicit"))
+
+
+def status_payload(agent, usage, thread, board, port, board_state=""):
+    # Report the face the bridge is sending, not the last state the board
+    # reported. The board poll is a slow check, so using it here made the
+    # dashboard show the old state for several seconds after a question.
+    state = agent.state((thread or {}).get("turn_state") or "")
     data = usage.snapshot()
     full = str(data.get("model") or (thread or {}).get("model") or "").strip()
     kind = data.get("kind") if data.get("ok") else "none"
@@ -713,6 +862,7 @@ def status_payload(agent, usage, thread, board, port, face=""):
         "today": data.get("today") or "",
         "status": data.get("status") or "",
         "board": bool(board),
+        "boardState": board_state or "",
         "port": port or "",
         "error": data.get("error") or "",
         "updated": int(time.time()),
@@ -872,28 +1022,43 @@ class App:
                     "states": sorted(STATES)}
         event = str(payload.get("hook_event_name") or payload.get("event")
                     or payload.get("type") or "")[:40]
-        tool = str(payload.get("tool_name") or payload.get("tool") or "")[:40]
-        # A plain "post_tool" body is an event too, so only a real state
-        # value makes the change immediate.
-        raw_state = str(payload.get("state") or "").strip()
-        explicit = bool(normalize_state(raw_state))
-        post = (event.lower().startswith("post")
-                or raw_state.lower().startswith("post"))
-        deferred = state == "done" and not explicit and post
-        shown = "thinking" if deferred else state
+        tool = str(payload.get("tool_name") or payload.get("tool")
+                   or payload.get("toolName") or "")[:60]
+        key = re.sub(r"[^a-z]", "", event.lower())
+        pre = key.startswith("pre")
+        post = key.startswith("post")
+        explicit = normalize_state(payload.get("state"))
+        if pre:
+            self.agent.begin_tool(tool)
+        elif post:
+            self.agent.end_tool(tool)
+        # A question tool means the user must answer. Before it runs, show the
+        # asking face; after it returns, the answer is in and work goes on.
+        if explicit:
+            shown = explicit
+        elif tool_is_question(tool) and pre:
+            shown = "waiting"
+        elif tool_is_question(tool) and post:
+            shown = "thinking"
+        else:
+            shown = state
+        # The tool that just ended may be the one that wrote done, waiting or
+        # error. Keep that fresh state; do not reset its hold with a write.
+        kept = (self.agent.fresh_state()
+                if post and not explicit and not tool_is_question(tool) else "")
+        if kept:
+            usb = self.board.push_state(kept)
+            log("hook: kept %s event=%r tool=%r" % (kept, event, tool))
+            return {"ok": True, "state": kept, "usb": usb, "event": event,
+                    "tool": tool, "kept": True}
         if not self.agent.set_state(shown):
             log("hook: state file is not writable")
             return {"ok": False, "error": "state file is not writable", "state": shown}
         usb = self.board.push_state(shown)
-        note = " - done after %gs quiet" % TURN_QUIET if deferred else ""
-        log("hook: %s%s event=%r tool=%r%s"
-            % (shown, " (usb)" if usb else "", event, tool, note))
-        result = {"ok": True, "state": shown, "usb": usb, "event": event,
-                  "tool": tool}
-        if deferred:
-            result["pending"] = "done"
-            result["quiet_seconds"] = TURN_QUIET
-        return result
+        log("hook: %s%s event=%r tool=%r"
+            % (shown, " (usb)" if usb else "", event, tool))
+        return {"ok": True, "state": shown, "usb": usb, "event": event,
+                "tool": tool}
 
 
 PAGE = """<!doctype html>
@@ -958,21 +1123,21 @@ function fmt(seconds) {
 }
 async function refresh() {
   try {
-    const response = await fetch('/status', {cache: 'no-store'});
-    const s = await response.json();
-    $('state').textContent = s.stateLabel || '—';
-    $('model').textContent = s.model || 'unknown';
-    $('model').title = s.modelFull || '';
-    const labels = {session: 'Session left', resets: 'Today resets in', none: 'Freebuff'};
-    $('timeLabel').textContent = labels[s.leftKind] || 'Freebuff';
-    $('time').textContent = s.leftKind === 'none' ? '—' : fmt(s.left);
-    $('plan').textContent = s.plan ? 'Freebuff · ' + s.plan : 'Freebuff';
-    $('today').textContent = s.today ? 'today ' + s.today : '';
-    $('link').textContent = s.board ? 'USB link' : 'no board';
-    $('live').classList.toggle('off', !s.board);
+    const response = await fetch('/status', {cache: 'no-store'})
+    const s = await response.json()
+    $('state').textContent = s.stateLabel || '—'
+    $('model').textContent = s.model || 'unknown'
+    $('model').title = s.modelFull || ''
+    const labels = {session: 'Session left', resets: 'Today resets in', none: 'Freebuff'}
+    $('timeLabel').textContent = labels[s.leftKind] || 'Freebuff'
+    $('time').textContent = s.leftKind === 'none' ? '—' : fmt(s.left)
+    $('plan').textContent = s.plan ? 'Freebuff · ' + s.plan : 'Freebuff'
+    $('today').textContent = s.today ? 'today ' + s.today : ''
+    $('link').textContent = s.board ? 'USB link' : 'no board'
+    $('live').classList.toggle('off', !s.board)
   } catch (error) {
-    $('live').classList.add('off');
-    $('link').textContent = 'bridge offline';
+    $('live').classList.add('off')
+    $('link').textContent = 'bridge offline'
   }
 }
 const canvas = $('screen');
@@ -980,32 +1145,31 @@ const ctx = canvas.getContext('2d');
 const image = ctx.createImageData(128, 64);
 async function frame() {
   try {
-    const response = await fetch('/frame', {cache: 'no-store'});
-    const data = new Uint8Array(await response.arrayBuffer());
-    if (data.length < 1024) return;
+    const response = await fetch('/frame', {cache: 'no-store'})
+    const data = new Uint8Array(await response.arrayBuffer())
+    if (data.length < 1024) return
     for (let y = 0; y < 64; y++) {
       for (let x = 0; x < 128; x++) {
         // U8g2 page buffer: 8 pages of 128 columns, LSB is the top pixel.
-        const on = data[((y >> 3) * 128) + x] & (1 << (y & 7));
-        const i = (y * 128 + x) * 4;
-        image.data[i] = on ? 242 : 9;
-        image.data[i + 1] = on ? 238 : 9;
-        image.data[i + 2] = on ? 222 : 11;
-        image.data[i + 3] = 255;
+        const on = data[((y >> 3) * 128) + x] & (1 << (y & 7))
+        const i = (y * 128 + x) * 4
+        image.data[i] = on ? 242 : 9
+        image.data[i + 1] = on ? 238 : 9
+        image.data[i + 2] = on ? 222 : 11
+        image.data[i + 3] = 255
       }
     }
-    ctx.putImageData(image, 0, 0);
+    ctx.putImageData(image, 0, 0)
   } catch (error) {}
 }
-setInterval(refresh, 2000);
-setInterval(frame, 250);
-refresh();
-frame();
+setInterval(refresh, 2000)
+setInterval(frame, 250)
+refresh()
+frame()
 </script>
 </body>
 </html>
 """
-
 
 def stop_on_signal():
     """SIGTERM and SIGHUP stop the server cleanly, so a restart is quick."""
@@ -1016,7 +1180,6 @@ def stop_on_signal():
             signal.signal(getattr(signal, name), stop)
         except (AttributeError, OSError, ValueError):
             pass
-
 
 def main():
     parser = argparse.ArgumentParser(description="Send Freebuff state to Buffy and serve the preview.")

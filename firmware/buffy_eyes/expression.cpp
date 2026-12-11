@@ -345,7 +345,7 @@ ExpParams Engine::sampleExpression() {
       if (rng_.chance(45)) p.effect = EFFECT_FLASH;
       break;
     case ARCH_FURIOUS:
-      if (rng_.chance(35)) p.effect = EFFECT_SHAKE;
+      if (rng_.chance(20)) p.effect = EFFECT_SHAKE;
       break;
     case ARCH_DRAMATIC:
       if (rng_.chance(40)) p.effect = EFFECT_ZOOM;
@@ -357,10 +357,7 @@ ExpParams Engine::sampleExpression() {
       if (rng_.chance(25)) p.effect = EFFECT_ZOOM;
       break;
     case ARCH_SCARED:
-      if (rng_.chance(40)) p.effect = EFFECT_SHAKE;
-      break;
-    case ARCH_LAUGH:
-      if (rng_.chance(18)) p.effect = EFFECT_SHAKE;
+      if (rng_.chance(22)) p.effect = EFFECT_SHAKE;
       break;
     case ARCH_EXCITED:
       if (rng_.chance(25)) p.effect = EFFECT_ZOOM;
@@ -370,10 +367,12 @@ ExpParams Engine::sampleExpression() {
   }
   if (p.effect == EFFECT_NONE && s_.effects && rng_.chance(prof.effectPct)) {
     // The clean presets do not use the row-sliced glitch. It is a gag for the
-    // goblin and glitch presets only.
+    // goblin and glitch presets only. They also skip the random shake: the
+    // gentle tremble is for the angry and scared faces, where it means
+    // something, not a random screen gag.
     if (cleanPreset) {
-      static const uint8_t kClean[3] = {EFFECT_SHAKE, EFFECT_FLASH, EFFECT_ZOOM};
-      p.effect = kClean[rng_.range(3)];
+      static const uint8_t kClean[2] = {EFFECT_FLASH, EFFECT_ZOOM};
+      p.effect = kClean[rng_.range(2)];
     } else {
       p.effect = (uint8_t)(EFFECT_SHAKE + rng_.range(EFFECT_COUNT - 1));
     }
@@ -548,7 +547,9 @@ void Engine::setAgentState(AgentState state, uint32_t nowMs) {
       startFixedFace(ARCH_FOCUS, nowMs, 0x3FFFFFFFu);
       break;
     case AGENT_INPUT:
-      startFixedFace(ARCH_SKEPTICAL, nowMs, 0x3FFFFFFFu);
+      startWaitingFace(nowMs);
+      blinking_ = false;
+      blinkAmt_ = 0;
       break;
     case AGENT_ERROR:
       startFixedFace(ARCH_SHOCKED, nowMs, 1400);
@@ -560,6 +561,31 @@ void Engine::setAgentState(AgentState state, uint32_t nowMs) {
       startHome(nowMs);
       break;
   }
+}
+
+void Engine::startWaitingFace(uint32_t nowMs) {
+  // The face that asks. Both eyes are open and balanced, the gaze is level
+  // with the user, and the question mark itself is the pupil. The marks sit
+  // in the eyes, not above them.
+  p_ = baseExpression(ARCH_SKEPTICAL);
+  p_.lidL = p_.lidR = 2;
+  p_.slantL = p_.slantR = 0;
+  p_.botL = p_.botR = 0;
+  p_.bowL = p_.bowR = 2;
+  p_.styleL = p_.styleR = LID_ARCH;
+  p_.pupil = 2;
+  p_.gazeX = 0;
+  p_.gazeY = -1;
+  p_.divergence = 0;
+  p_.effect = EFFECT_NONE;
+  p_.bounce = 1;
+  p_.tempo = 1;
+  p_.eyeSize = 2;
+  p_.eyeAspect = 1;
+  p_.eyeAsym = 0;
+  sig_ = hashParams(p_);
+  beginExpression(nowMs, 0x3FFFFFFFu);
+  onHome_ = false;
 }
 
 void Engine::startFixedFace(uint8_t arch, uint32_t nowMs, uint32_t holdMs) {
@@ -614,6 +640,13 @@ void Engine::showReference(uint8_t arch, uint32_t nowMs) {
 #endif
 
 void Engine::updateBlink(uint32_t nowMs) {
+  if (agentState_ == AGENT_INPUT) {
+    // Keep the question mark whole. A blink would cut it in half, and the
+    // face would stop asking for a moment.
+    blinking_ = false;
+    blinkAmt_ = 0;
+    return;
+  }
   if (blinking_) {
     const uint32_t age = nowMs - blinkStart_;
     if (age >= blinkDur_) {
@@ -663,16 +696,17 @@ void Engine::updateEffects(float dt) {
   zoom_ = 1.0f;
   if (p_.effect == EFFECT_ZOOM) zoom_ = 1.0f + 0.04f * sinf(t_ * 2.4f);
 
-  // A rapid shake with a wide bounce behind it, so the whole eye pair
-  // travels across the screen before the shake runs out.
+  // A short tremble, not a screen shake. A small offset on the eye pair reads
+  // as tension; a big, fast one reads as a broken display. Two low
+  // frequencies stay smooth at 30 frames per second, and the decay is quick.
   int sx = 0, sy = 0;
   if (p_.effect == EFFECT_SHAKE) {
-    const float decay = expf(-t_ * 0.95f);
-    const float ph = (float)(noiseSeed_ % 23u);
-    sx = (int)lroundf((sinf(t_ * 15.0f + ph * 0.7f) * 11.0f +
-                       sinf(t_ * 63.0f + ph) * 3.5f) * decay);
-    sy = (int)lroundf((cosf(t_ * 12.0f + ph * 0.5f) * 5.5f +
-                       cosf(t_ * 71.0f + ph) * 2.0f) * decay);
+    const float decay = expf(-t_ * 1.7f);
+    const float ph = (float)(noiseSeed_ % 29u);
+    sx = (int)lroundf((sinf(t_ * 9.0f + ph * 0.6f) * 2.4f +
+                       sinf(t_ * 20.0f + ph) * 0.8f) * decay);
+    sy = (int)lroundf((cosf(t_ * 7.6f + ph * 0.5f) * 1.5f +
+                       cosf(t_ * 17.0f + ph) * 0.5f) * decay);
   }
   shakeX_ = sx;
   shakeY_ = sy;

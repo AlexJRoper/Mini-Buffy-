@@ -20,8 +20,10 @@ Two inputs drive one state:
 
 The state is one of idle, working, blocked, completed or error. The bridge
 sends ``{"state": "...", "timestamp": <ms>}`` to the ESP32 only when the state
-changes. ``completed`` returns to idle after 4 seconds. The next pre-tool
-hook or new turn starts working again. Every 5 seconds the bridge reads the
+changes. A tool post is not a turn end: the bridge stays working until the
+chat log shows the turn finished (``completed``, 4 seconds) or no hook arrives
+for ``HOOK_STALE_SECONDS`` and it returns to idle. The next pre-tool hook or
+new turn starts working again. Every 5 seconds the bridge reads the
 board's ``/status`` and resends the current state after a board reboot or a
 WiFi reconnect.
 
@@ -82,12 +84,14 @@ SERIAL_BAUD = 115200
 POLL_SECONDS = 0.7          # session files and the newest chat
 SCAN_SECONDS = 0.7          # look for a newer chat folder
 COMPLETED_SECONDS = 4.0     # checkmark stays this long
+HOOK_STALE_SECONDS = 45.0   # a quiet tool turn goes idle, not completed
 ERROR_SECONDS = 10.0        # error stays this long
 ACTIVE_FALLBACK_SECONDS = 2.5  # only when the log has no turn markers
 TURN_STALE_SECONDS = 15 * 60.0  # a working turn with no writes goes idle
 SESSION_MAX_AGE = 24 * 3600.0
 
-ASK_TOOLS = {"ask_user", "askuserquestion", "ask_user_question", "request_user_input"}
+ASK_TOOLS = {"ask_user", "ask_questions", "ask_question",
+             "askuserquestion", "ask_user_question", "request_user_input"}
 BOARD_STATE_NAMES = {
     "idle": "idle", "thinking": "working", "waiting": "blocked",
     "done": "completed", "error": "error",
@@ -645,6 +649,7 @@ class Bridge:
         self.health = BoardHealth(self)
         self.chat = None
         self.hook_working = False
+        self.hook_at = 0.0
         self.hook_blocked = False
         self.hook_blocked_at = 0.0
         self.chat_block_after = 0.0
@@ -673,6 +678,7 @@ class Bridge:
         with self.lock:
             self.hook_count += 1
             if action == "pre":
+                self.hook_at = now
                 if ask:
                     self.hook_blocked = True
                     self.hook_blocked_at = wall
@@ -683,17 +689,22 @@ class Bridge:
                     self.completed_expired = False
                     self.error_at = None
             elif action == "post":
+                self.hook_at = now
                 if ask:
                     self._unblock(wall)
                     self.hook_working = True
                     self.completed_at = None
                     self.completed_expired = False
                 else:
-                    self.hook_working = False
-                    self.completed_at = now
+                    # A tool ending is not the end of the turn. Freebuff may
+                    # still write a long reply. Keep working until the chat
+                    # finish marker, or the stale timer, ends it.
+                    self.hook_working = True
+                    self.completed_at = None
                     self.completed_expired = False
             elif action == "working":
                 self._unblock(wall)
+                self.hook_at = now
                 self.hook_working = True
                 self.completed_at = None
                 self.completed_expired = False
@@ -737,7 +748,7 @@ class Bridge:
     def _working(self):
         chat = self.chat
         if self.hook_working:
-            return True
+            return time.monotonic() - self.hook_at < HOOK_STALE_SECONDS
         if self.completed_expired:
             return False
         if chat is None:
@@ -756,6 +767,8 @@ class Bridge:
             return "error"
         if self._blocked():
             return "blocked"
+        if self.hook_working and now - self.hook_at > HOOK_STALE_SECONDS:
+            self.hook_working = False
         if self.completed_at is not None:
             if now - self.completed_at < COMPLETED_SECONDS:
                 return "completed"

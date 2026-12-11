@@ -6,8 +6,8 @@
 // The look is Buffy's own: two tall oval eyes, a cream sclera, a large dark
 // pupil and two catchlights. There are no brows, no icon props, no iris rings
 // and no halo. The idle screen shows the eyes only; the state screens add
-// falling code, a small prompt mark, pupil checks or the session text. The "w"
-// mouth is a groove in the printed head.
+// falling code, question-mark pupils or pupil checks. The "w" mouth is a
+// groove in the printed head.
 //
 // The renderer paints a grey shade buffer with rounded shapes, then turns that
 // buffer into one bit per pixel. The solid palette uses a hard edge, which
@@ -155,7 +155,7 @@ float eyeHalfHeight(float u, float ry, float n) {
 void drawEye(const Engine &engine, bool left, float cx, float cy, float rx,
              float ry, float n, uint8_t lidRows, uint8_t botRows, int8_t slant,
              uint8_t bow, uint8_t style, uint8_t pupilLevel, float gazeX,
-             float gazeY, float pupilScale, bool checkPupil) {
+             float gazeY, float pupilScale, bool checkPupil, bool questionPupil) {
   const uint8_t ink = 255;
 
   // 1. The white of the eye.
@@ -178,12 +178,45 @@ void drawEye(const Engine &engine, bool left, float cx, float cy, float rx,
                           cy - maxGY, cy + maxGY);
 
   if (checkPupil) {
-    // Done state: the pupil becomes a bold check mark on the white eye.
-    const float k = fminf(pupilR, pupilRY);
-    strokeSegment(ix - k * 0.48f, iy + k * 0.02f, ix - k * 0.10f,
-                  iy + k * 0.42f, 2.6f, 0);
-    strokeSegment(ix - k * 0.10f, iy + k * 0.42f, ix + k * 0.50f,
-                  iy - k * 0.44f, 2.6f, 0);
+    // Done state: the pupil becomes a bold check mark on the white eye. The
+    // elbow sits low and the two arms are round at the ends.
+    const float k = fminf(pupilR, pupilRY) * 1.08f;
+    const float w = fmaxf(2.2f, k * 0.24f);
+    strokeSegment(ix - k * 0.52f, iy - k * 0.02f, ix - k * 0.16f,
+                  iy + k * 0.36f, w, 0);
+    strokeSegment(ix - k * 0.16f, iy + k * 0.36f, ix + k * 0.54f,
+                  iy - k * 0.40f, w, 0);
+  } else if (questionPupil) {
+    // Waiting state: the pupil becomes a question mark. The hook is a real
+    // arc, so it stays round at this size, then a short tail and a dot.
+    const float k = fminf(pupilR, pupilRY) * 1.16f;
+    const float w = fmaxf(2.0f, k * 0.20f);
+    const float arcX = ix;
+    const float arcY = iy - k * 0.28f;
+    const float arcRX = k * 0.42f;
+    const float arcRY = k * 0.36f;
+    constexpr int kArcSteps = 12;
+    constexpr float kArcFrom = -3.02f;  // left, a little above the middle
+    constexpr float kArcTo = -0.26f;    // right, a little above the middle
+    float px = arcX + arcRX * cosf(kArcFrom);
+    float py = arcY + arcRY * sinf(kArcFrom);
+    for (int i = 1; i <= kArcSteps; ++i) {
+      const float a = kArcFrom + (kArcTo - kArcFrom) * (float)i / (float)kArcSteps;
+      const float nx = arcX + arcRX * cosf(a);
+      const float ny = arcY + arcRY * sinf(a);
+      strokeSegment(px, py, nx, ny, w, 0);
+      px = nx;
+      py = ny;
+    }
+    // The tail curls in from the end of the hook, then stops well above the
+    // dot. At this small size a short gap is not enough: the dot would merge
+    // with the stem and the mark would read as a hook.
+    strokeSegment(px, py, ix + k * 0.18f, iy + k * 0.01f, w, 0);
+    strokeSegment(ix + k * 0.18f, iy + k * 0.01f, ix + k * 0.06f,
+                  iy + k * 0.12f, w, 0);
+    strokeSegment(ix + k * 0.06f, iy + k * 0.12f, ix + k * 0.04f,
+                  iy + k * 0.22f, w, 0);
+    fillDisc(ix + k * 0.04f, iy + k * 0.58f, w * 0.66f, w * 0.66f, 0);
   } else {
     fillDisc(ix, iy, pupilR * 0.97f, pupilRY, 0);
 
@@ -344,20 +377,27 @@ void renderFrame(const Engine &engine, uint8_t *frame) {
   if (gap > 68.0f) gap = 68.0f;
 
   const float maxRy = fmaxf(ryL, ryR);
-  float cy = s.shapes.eyeY + engine.bobY() + engine.eyeMoveY();
+  // The shake moves the eye pair itself, not the finished picture. A buffer
+  // shift smears the edge and clamps the eyes at the screen border; a real
+  // move stays smooth at every size.
+  float cy = s.shapes.eyeY + engine.bobY() + engine.eyeMoveY() +
+             (float)engine.shakeY();
   if (cy < maxRy + 1.5f) cy = maxRy + 1.5f;
   if (cy > (float)H - maxRy - 1.5f) cy = (float)H - maxRy - 1.5f;
   const float baseL = 64.0f - gap * 0.5f;
   const float baseR = 64.0f + gap * 0.5f;
   const float minShift = 1.5f - (baseL - rxL);
   const float maxShift = (float)W - 1.5f - (baseR + rxR);
-  const float shiftX = clampf(engine.eyeMoveX(), minShift, maxShift);
+  float shiftX = clampf(engine.eyeMoveX(), minShift, maxShift) +
+                 (float)engine.shakeX();
+  shiftX = clampf(shiftX, minShift, maxShift);
   const float lx = baseL + shiftX;
   const float rxp = baseR + shiftX;
   const float n = s.shapes.roundness;
 
   const float pupilScale = s.shapes.pupilScale * engine.pupilScale();
   const bool checks = engine.checkPupils();
+  const bool question = engine.questionPupil();
 
   // Thinking: code rain behind the eyes. It is drawn before the eyes, so the
   // face sits in front of the falling glyphs.
@@ -367,21 +407,10 @@ void renderFrame(const Engine &engine, uint8_t *frame) {
 
   drawEye(engine, true, lx, cy, rxL, ryL, n, p.lidL, p.botL, p.slantL, p.bowL,
           p.styleL, p.pupil, engine.gazeLX(), engine.gazeLY(), pupilScale,
-          checks);
+          checks, question);
   drawEye(engine, false, rxp, cy, rxR, ryR, n, p.lidR, p.botR, p.slantR,
           p.bowR, p.styleR, p.pupil, engine.gazeRX(), engine.gazeRY(),
-          pupilScale, checks);
-
-  // Waiting for approval: one small question mark in the gap above the eyes.
-  if (state == AGENT_INPUT) {
-    const uint8_t ink = 255;
-    strokeSegment(60.0f, 4.4f, 61.7f, 2.7f, 1.5f, ink);
-    strokeSegment(61.7f, 2.7f, 64.0f, 2.7f, 1.5f, ink);
-    strokeSegment(64.0f, 2.7f, 65.7f, 4.4f, 1.5f, ink);
-    strokeSegment(65.7f, 4.4f, 64.0f, 6.4f, 1.5f, ink);
-    strokeSegment(64.0f, 6.4f, 64.0f, 7.9f, 1.5f, ink);
-    fillDisc(64.0f, 10.0f, 0.9f, 0.9f, ink);
-  }
+          pupilScale, checks, question);
 
   if (engine.flash() > 0.004f) {
     // The solid palette has a hard threshold, so the flash must reach the
@@ -400,8 +429,6 @@ void renderFrame(const Engine &engine, uint8_t *frame) {
       12, 44, 4,  36, 14, 46, 6,  38, 60, 28, 52, 20, 62, 30, 54, 22,
       3,  35, 11, 43, 1,  33, 9,  41, 51, 19, 59, 27, 49, 17, 57, 25,
       15, 47, 7,  39, 13, 45, 5,  37, 63, 31, 55, 23, 61, 29, 53, 21};
-  const int shakeX = engine.shakeX();
-  const int shakeY = engine.shakeY();
   const float glitch = engine.glitch();
   const uint32_t ageStep =
       (uint32_t)(engine.expressionAge() * 18.0f) * 19349663u;
@@ -422,18 +449,15 @@ void renderFrame(const Engine &engine, uint8_t *frame) {
     }
 
     for (int x = 0; x < W; ++x) {
-      int sx = x + shakeX + rowShift;
-      int sy = y + shakeY;
+      int sx = x + rowShift;
       if (sx < 0) sx = 0;
       if (sx >= W) sx = W - 1;
-      if (sy < 0) sy = 0;
-      if (sy >= H) sy = H - 1;
 
-      const uint8_t sval = g_shade[sy * W + sx];
+      const uint8_t sval = g_shade[y * W + sx];
       bool bit;
       if (outline) {
-        const uint8_t s2 = g_shade[sy * W + (sx + 1 < W ? sx + 1 : sx)];
-        const uint8_t s3 = g_shade[(sy + 1 < H ? sy + 1 : sy) * W + sx];
+        const uint8_t s2 = g_shade[y * W + (sx + 1 < W ? sx + 1 : sx)];
+        const uint8_t s3 = g_shade[(y + 1 < H ? y + 1 : y) * W + sx];
         int e1 = (int)sval - (int)s2;
         int e2 = (int)sval - (int)s3;
         if (e1 < 0) e1 = -e1;

@@ -168,7 +168,7 @@ async function refresh() {
     const r = await fetch('/status', {cache: 'no-store'});
     const s = await r.json();
     $('statePill').textContent = s.state.toUpperCase();
-    $('statusText').textContent = s.state === 'waiting' ? 'approval needed'
+    $('statusText').textContent = s.state === 'waiting' ? 'needs your answer'
       : s.state === 'error' ? 'build or test failed'
       : s.state === 'done' ? 'checks in the eyes'
       : s.state === 'thinking' ? 'working'

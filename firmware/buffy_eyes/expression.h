@@ -55,7 +55,7 @@ enum EffectKind : uint8_t {
 enum AgentState : uint8_t {
   AGENT_IDLE = 0,   // calm, blinking, looking around the desk
   AGENT_THINKING,   // focused eyes with falling code behind them
-  AGENT_INPUT,      // skeptical raised brow with a small prompt mark
+  AGENT_INPUT,      // an open, asking face with a question mark in each pupil
   AGENT_ERROR,      // shocked face that flips to a glitch face
   AGENT_DONE,       // happy face with a check in each pupil
   AGENT_COUNT
@@ -116,6 +116,7 @@ class Engine {
   void setAgentState(AgentState state, uint32_t nowMs);
   AgentState agentState() const { return agentState_; }
   bool checkPupils() const { return agentState_ == AGENT_DONE; }
+  bool questionPupil() const { return agentState_ == AGENT_INPUT; }
 
   const ExpParams &params() const { return p_; }
   const Settings &settings() const { return s_; }
@@ -237,6 +238,7 @@ class Engine {
   void remember(uint32_t sig);
   void startExpression(uint32_t nowMs);
   void startHome(uint32_t nowMs);
+  void startWaitingFace(uint32_t nowMs);
   void startFixedFace(uint8_t arch, uint32_t nowMs, uint32_t holdMs);
   void beginExpression(uint32_t nowMs, uint32_t holdMs);
   uint32_t nextHoldMs();
