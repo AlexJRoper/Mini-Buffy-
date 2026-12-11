@@ -4,8 +4,8 @@ Mini Buffy is the Freebuff mascot with a 0.96&Prime; OLED screen in his face
 and a dumbbell in his hands. The design is one SolidCraft file. Every number
 is a named parameter, so the model follows a value you change.
 
-The files live in `Mini Buffy Scratch/`. The page you are reading now is on
-the model's own README in that folder.
+The files live in `Mini Buffy Scratch/`. The model has its own README in that
+folder.
 
 ## Sizes
 

@@ -7,7 +7,7 @@
 **The Freebuff mascot, alive on your desk.**
 
 74 mm of green plastic, one ESP32, one 0.96&Prime; OLED screen.
-His eyes follow what your agent does, and the little screen face reacts in real time.
+His face changes while your agent works.
 
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-2563eb?style=flat-square" alt="Apache 2.0"></a>
 <img src="https://img.shields.io/badge/design-SolidCraft-7c3aed?style=flat-square" alt="SolidCraft design">
