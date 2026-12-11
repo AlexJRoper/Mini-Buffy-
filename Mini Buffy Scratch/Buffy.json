@@ -308,7 +308,7 @@
       "command": "parameters.add",
       "params": {
         "name": "cable_d",
-        "value": "5 mm",
+        "value": "15 mm",
         "comment": "Cable hole diameter"
       }
     },
@@ -1287,7 +1287,7 @@
         "base": [
           0,
           12.5,
-          38
+          50.1
         ],
         "axis": [
           0,

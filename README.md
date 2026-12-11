@@ -43,7 +43,7 @@ WiFi setup page, so you can join it to your network from a phone.
 | Depth | **38.8 mm** |
 | Screen window | 24 &times; 13.5 mm, active area 21.7 &times; 10.9 mm |
 | Body print | one piece, 50.7 cm&sup3;, no supports |
-| Cover print | one piece, 3.3 cm&sup3;, lies flat |
+| Cover print | one piece, 2.7 cm&sup3;, lies flat |
 | Design | SolidCraft `.sc`, 129 steps, all named parameters |
 
 ## Build it
@@ -100,7 +100,7 @@ that sends the live agent state to the board. See
 
 1. Push the screen into the open back of the head, glass first.
 2. Push it forward until it sits flat in its pocket. It has no tilt.
-3. Run the four wires out through the &Oslash;5 mm hole in the cover.
+3. Run the four wires out through the &Oslash;15 mm hole in the cover.
 4. Press the cover into the rebate. It sits flush with the back.
 5. Press the dumbbell bar into the open slots in the hands.
 6. Paint the band, hands and feet white if you want the render look. The
